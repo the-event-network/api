@@ -5,7 +5,8 @@ import { Rating } from "../models";
 import { Types } from "mongoose";
 
 export async function findOne(query: RatingOptions): Promise<IRating | null> {
-  return await Rating.findOne(query);
+  const rating = await Rating.findOne(query);
+  return rating as unknown as IRating | null;
 }
 
 export async function getAverageByOrganizer(
@@ -36,13 +37,13 @@ export async function findAll(
     Rating.find(query).skip(skip).limit(limit),
     Rating.countDocuments(query),
   ]);
-  return { data, total };
+  return { data: data as unknown as IRating[], total };
 }
 
 export async function createOne(category: Partial<IRating>): Promise<IRating> {
   const newRating = new Rating(category);
   await newRating.save();
-  return newRating;
+  return newRating as unknown as IRating;
 }
 
 export async function upsertOne(
@@ -50,13 +51,14 @@ export async function upsertOne(
   data: Partial<IRating>,
 ): Promise<IRating> {
   const { rating, ...onInsertFields } = data;
-  return await Rating.findOneAndUpdate(
+  const ratingResult = await Rating.findOneAndUpdate(
     query,
     { $set: { rating }, $setOnInsert: onInsertFields },
-    { new: true, upsert: true },
+    { returnDocument: "after", upsert: true },
   );
+  return ratingResult as unknown as IRating;
 }
 
 export async function removeOneById(id: string): Promise<void> {
-  await Rating.findByIdAndRemove(id);
+  await Rating.findByIdAndDelete(id);
 }

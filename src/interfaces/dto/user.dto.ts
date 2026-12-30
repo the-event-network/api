@@ -8,5 +8,7 @@ export default interface UserDto {
   phone?: string;
   profile_img?: string;
   address?: string;
+  country?: string;
+  language?: string;
   new_user?: boolean;
 }

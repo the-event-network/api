@@ -2,23 +2,103 @@ import { EventOptions, CategoryOptions } from "../interfaces/options";
 import HttpError from "../interfaces/HttpError";
 import { IUser } from "../interfaces/entities";
 import { EventDto } from "../interfaces/dto";
+import AuthUser from "../interfaces/AuthUser";
 import * as eventMapper from "../mappers/event.mapper";
+import { ResolvedEventCoordinates } from "../mappers/event.mapper";
 import * as categoryMapper from "../mappers/category.mapper";
 import * as categoryRepository from "../repositories/category.repository";
 import * as eventRepository from "../repositories/event.repository";
 import * as ratingRepository from "../repositories/rating.repository";
 import * as userRepository from "../repositories/user.repository";
+import * as geocoder from "./geocoder.service";
 import { getOrSet, del, delPattern } from "../cache";
+import { eventDetailKey, eventListKey } from "../cache/keys";
+import {
+  hasExplicitCoordinateInput,
+  normalizeCountry,
+  parseExplicitCoordinates,
+  roundCoordinate,
+} from "../utils/geo";
+import { GeoContext, geoCacheKey, geoMeta } from "./geo.service";
 
 const EVENT_DETAIL_TTL = 300;
 const EVENT_LIST_TTL = 120;
 
-function eventDetailKey(id: string) {
-  return `events:detail:${id}`;
+const EMPTY_GEO: GeoContext = {
+  country: null,
+  city: null,
+  latitude: null,
+  longitude: null,
+  source: "none",
+};
+
+function resolveCountry(value: unknown): string {
+  const country = normalizeCountry(value);
+  if (!country) throw new HttpError(400, "Invalid country code");
+  return country;
 }
 
-function eventListKey(options: object) {
-  return `events:list:${JSON.stringify(options)}`;
+interface CoordinateInput {
+  location?: unknown;
+  country: string;
+  latitude?: unknown;
+  longitude?: unknown;
+  city?: unknown;
+}
+
+async function resolveCoordinates(
+  input: CoordinateInput,
+): Promise<ResolvedEventCoordinates> {
+  if (hasExplicitCoordinateInput(input.latitude, input.longitude)) {
+    const coordinates = parseExplicitCoordinates(
+      input.latitude,
+      input.longitude,
+    );
+    if (!coordinates) throw new HttpError(400, "Invalid coordinates");
+    const result: ResolvedEventCoordinates = { ...coordinates };
+    if (typeof input.city === "string" && input.city.trim() !== "") {
+      result.city = input.city.trim();
+    }
+    return result;
+  }
+
+  const location = typeof input.location === "string" ? input.location : "";
+  const geocoded = await geocoder.geocodeLocation(location, input.country);
+  const result: ResolvedEventCoordinates = {
+    latitude: geocoded.latitude,
+    longitude: geocoded.longitude,
+  };
+  if (typeof input.city === "string" && input.city.trim() !== "") {
+    result.city = input.city.trim();
+  } else if (geocoded.city) {
+    result.city = geocoded.city;
+  }
+  return result;
+}
+
+function queryWithGeo(options: EventOptions, geo: GeoContext): EventOptions {
+  return {
+    ...options,
+    country: geo.country ?? undefined,
+    latitude: geo.latitude ?? undefined,
+    longitude: geo.longitude ?? undefined,
+  };
+}
+
+function cacheGeoKey(geo: GeoContext) {
+  const key = geoCacheKey(geo);
+  return {
+    country: key.country,
+    latitude: key.latitude,
+    longitude: key.longitude,
+  };
+}
+
+function geoCacheDescriptor(geo: GeoContext): string {
+  const key = cacheGeoKey(geo);
+  const lat = key.latitude === null ? "" : roundCoordinate(key.latitude);
+  const lng = key.longitude === null ? "" : roundCoordinate(key.longitude);
+  return `${key.country ?? ""}:${lat}:${lng}`;
 }
 
 export async function enroll(eventId: string, userId: string) {
@@ -33,7 +113,7 @@ export async function enroll(eventId: string, userId: string) {
 }
 
 export async function rateEvent(
-  ratedBy: IUser,
+  ratedBy: AuthUser,
   eventId: string,
   rating: number,
 ) {
@@ -58,7 +138,7 @@ export async function getUserRatingForEvent(userId: string, eventId: string) {
   return rating?.rating ?? null;
 }
 
-export async function stopParticipating(user: IUser, eventId: string) {
+export async function stopParticipating(user: AuthUser, eventId: string) {
   const event = await eventRepository.findOneById(eventId);
   if (!event) throw new HttpError(404, "Event not found");
 
@@ -67,14 +147,30 @@ export async function stopParticipating(user: IUser, eventId: string) {
   await del(eventDetailKey(eventId));
 }
 
-export async function createNewEvent(eventData: EventDto, user: IUser) {
+export async function createNewEvent(eventData: EventDto, user: AuthUser) {
+  const fullUser = await userRepository.findOneById(user._id);
+  if (!fullUser) throw new HttpError(401, "Unauthorized");
+
   const category = await categoryRepository.findOne(eventData.category);
   if (!category) throw new HttpError(404, "Category not found");
-  const event = eventMapper.fromDtoToEntity(eventData);
+
+  const country = resolveCountry(eventData.country);
+  const coordinates = await resolveCoordinates({
+    location: eventData.location,
+    country,
+    latitude: eventData.latitude,
+    longitude: eventData.longitude,
+    city: eventData.city,
+  });
+
+  const event = eventMapper.fromDtoToEntity(
+    { ...eventData, country },
+    coordinates,
+  );
   event.category = category;
-  event.createdBy = user;
+  event.createdBy = String(fullUser._id) as unknown as IUser;
   const newEvent = await eventRepository.createOne(event);
-  await userRepository.addCreatedEvent(user._id, newEvent._id);
+  await userRepository.addCreatedEvent(fullUser._id, newEvent._id);
   await delPattern("events:list:*");
   return newEvent;
 }
@@ -85,22 +181,45 @@ export async function findEventById(eventId: string) {
   );
 }
 
-export async function getEvents(options: EventOptions) {
-  return getOrSet(eventListKey(options), EVENT_LIST_TTL, () =>
-    eventRepository.findAll(options),
+export async function getEvents(
+  options: EventOptions,
+  geo: GeoContext = EMPTY_GEO,
+) {
+  const query = queryWithGeo(options, geo);
+  const descriptor = {
+    kind: "feed",
+    options: { ...options, geo: geoCacheDescriptor(geo) },
+  };
+  const result = await getOrSet(eventListKey(descriptor), EVENT_LIST_TTL, () =>
+    eventRepository.findAll(query),
   );
+  return { ...result, meta: geoMeta(geo) };
 }
 
-export async function getEventsByUserPreferences(userId: string) {
+export async function getEventsByUserPreferences(
+  userId: string,
+  geo: GeoContext = EMPTY_GEO,
+) {
   const user = await userRepository.findOneById(userId);
   if (!user) throw new HttpError(404, "User not found");
 
   const preferences = categoryMapper.fromEntitiesToArray(user.preferences);
-  return getOrSet(
-    eventListKey({ preferences }),
-    EVENT_LIST_TTL,
-    () => eventRepository.findAll({ preferences }),
+  const query: EventOptions = {
+    preferences,
+    country: geo.country ?? undefined,
+    latitude: geo.latitude ?? undefined,
+    longitude: geo.longitude ?? undefined,
+  };
+  const descriptor = {
+    kind: "recommended",
+    userId,
+    preferences,
+    geo: geoCacheDescriptor(geo),
+  };
+  const result = await getOrSet(eventListKey(descriptor), EVENT_LIST_TTL, () =>
+    eventRepository.findAll(query),
   );
+  return { ...result, meta: geoMeta(geo) };
 }
 
 export async function getEventsByCategory(query: CategoryOptions) {
@@ -110,7 +229,7 @@ export async function getEventsByCategory(query: CategoryOptions) {
   if (!category) throw new HttpError(404, "Event not found");
 
   return getOrSet(
-    eventListKey({ categoryId: category._id }),
+    eventListKey({ kind: "category", categoryId: category._id }),
     EVENT_LIST_TTL,
     () => eventRepository.findAll({ categoryId: category._id }),
   );
@@ -120,11 +239,19 @@ export async function getEventsByUser(user: IUser) {
   return user.events;
 }
 
-export async function getEventsByQuery(query: EventOptions) {
-  const { searchTerm } = query;
-  return getOrSet(eventListKey({ searchTerm }), EVENT_LIST_TTL, () =>
-    eventRepository.findAll({ searchTerm }),
+export async function getEventsByQuery(
+  query: EventOptions,
+  geo: GeoContext = EMPTY_GEO,
+) {
+  const resolvedQuery = queryWithGeo(query, geo);
+  const descriptor = {
+    kind: "search",
+    options: { ...query, geo: geoCacheDescriptor(geo) },
+  };
+  const result = await getOrSet(eventListKey(descriptor), EVENT_LIST_TTL, () =>
+    eventRepository.findAll(resolvedQuery),
   );
+  return { ...result, meta: geoMeta(geo) };
 }
 
 export async function getUserEvents(userId: string) {
@@ -139,40 +266,88 @@ export async function getUserEvents(userId: string) {
 
 export async function getCreatedEvents(userId: string) {
   return getOrSet(
-    eventListKey({ createdBy: userId }),
+    eventListKey({ kind: "created", createdBy: userId }),
     EVENT_LIST_TTL,
     () => eventRepository.findAll({ createdBy: userId }),
   );
 }
 
-export async function removeEvent(eventId: string, user: IUser) {
-  const event = await eventRepository.findOneById(eventId);
+export async function removeEvent(eventId: string, user: AuthUser) {
+  const event = await eventRepository.findRawById(eventId);
   if (!event) throw new HttpError(404, "Event not found");
 
   await eventRepository.removeOneById(eventId);
-
-  await eventRepository.removeUser(user._id, eventId);
-  await userRepository.removeEvent(eventId, user._id);
-
-  await eventRepository.updateOneById(event._id, {
-    users: event.users.filter(({ _id }) => _id !== user._id),
-  });
-  await userRepository.updateOneById(user._id, {
-    events: user.events.filter(({ _id }) => _id !== eventId),
-  });
+  await userRepository.removeEvent(user._id, eventId);
+  await userRepository.removeCreatedEvent(user._id, eventId);
 
   await del(eventDetailKey(eventId));
   await delPattern("events:list:*");
 }
 
-export async function updateEventData(eventId: string, updatedData: EventDto) {
-  const event = eventMapper.fromDtoToEntity(updatedData);
+export async function updateEventData(
+  eventId: string,
+  updatedData: Partial<EventDto>,
+) {
+  const existing = await eventRepository.findRawById(eventId);
+  if (!existing) throw new HttpError(404, "Event not found");
+
+  const country = resolveCountry(
+    updatedData.country !== undefined ? updatedData.country : existing.country,
+  );
+  const countryChanged =
+    updatedData.country !== undefined && country !== existing.country;
+  const locationChanged =
+    updatedData.location !== undefined &&
+    updatedData.location !== existing.location;
+
+  let coordinates: ResolvedEventCoordinates;
+  const hasExplicit = hasExplicitCoordinateInput(
+    updatedData.latitude,
+    updatedData.longitude,
+  );
+
+  if (hasExplicit) {
+    coordinates = await resolveCoordinates({
+      country,
+      latitude: updatedData.latitude,
+      longitude: updatedData.longitude,
+      city: updatedData.city,
+    });
+  } else if (
+    locationChanged ||
+    countryChanged ||
+    typeof existing.latitude !== "number" ||
+    typeof existing.longitude !== "number"
+  ) {
+    coordinates = await resolveCoordinates({
+      location:
+        updatedData.location !== undefined
+          ? updatedData.location
+          : existing.location,
+      country,
+      city: updatedData.city,
+    });
+  } else {
+    coordinates = {
+      latitude: existing.latitude,
+      longitude: existing.longitude,
+    };
+    if (existing.city) coordinates.city = existing.city;
+    if (
+      typeof updatedData.city === "string" &&
+      updatedData.city.trim() !== ""
+    ) {
+      coordinates.city = updatedData.city.trim();
+    }
+  }
+
+  const update = eventMapper.toUpdateEntity(updatedData, country, coordinates);
   if (updatedData.category) {
     const category = await categoryRepository.findOne(updatedData.category);
     if (!category) throw new HttpError(404, "Category not found");
-    event.category = category;
+    update.category = category;
   }
-  await eventRepository.updateOneById(eventId, event);
+  await eventRepository.updateOneById(eventId, update);
   await del(eventDetailKey(eventId));
   await delPattern("events:list:*");
 }

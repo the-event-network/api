@@ -3,7 +3,8 @@ import Paginated from "../interfaces/Paginated";
 import { Category } from "../models";
 
 export async function findOne(name: string): Promise<ICategory | null> {
-  return await Category.findOne({ name });
+  const category = await Category.findOne({ name });
+  return category as unknown as ICategory | null;
 }
 
 export async function findAll(
@@ -15,7 +16,7 @@ export async function findAll(
     Category.find(query).skip(skip).limit(limit),
     Category.countDocuments(query),
   ]);
-  return { data, total };
+  return { data: data as unknown as ICategory[], total };
 }
 
 export async function createOne(
@@ -23,9 +24,9 @@ export async function createOne(
 ): Promise<ICategory> {
   const newCategory = new Category(category);
   await newCategory.save();
-  return newCategory;
+  return newCategory as unknown as ICategory;
 }
 
 export async function removeOneById(id: string): Promise<void> {
-  await Category.findByIdAndRemove(id);
+  await Category.findByIdAndDelete(id);
 }

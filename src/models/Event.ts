@@ -1,8 +1,21 @@
-import { Schema, model, Error } from "mongoose";
-import { isDate, isURL } from "validator";
-import { IUser, IEvent } from "../interfaces/entities";
+import { Schema, model, Error, Types } from "mongoose";
+import { isDate, isISO31661Alpha2, isURL } from "validator";
+import { IEvent } from "../interfaces/entities";
+import HttpError from "../interfaces/HttpError";
 
-const EventSchema = new Schema<IEvent>({
+export type StoredEvent = Omit<
+  IEvent,
+  "_id" | "category" | "createdBy" | "comments" | "ratings" | "users"
+> & {
+  _id: Types.ObjectId;
+  category: Types.ObjectId;
+  createdBy: Types.ObjectId;
+  comments: Types.ObjectId[];
+  ratings: Types.ObjectId[];
+  users: Types.ObjectId[];
+};
+
+const EventSchema = new Schema<StoredEvent>({
   title: { type: String, required: [true, "Title required"] },
   description: {
     type: String,
@@ -23,6 +36,28 @@ const EventSchema = new Schema<IEvent>({
     type: String,
     required: [true, "Location required"],
   },
+  country: {
+    type: String,
+    required: [true, "Country required"],
+    uppercase: true,
+    validate: {
+      validator: (value: string) => isISO31661Alpha2(value),
+      message: "Invalid country code",
+    },
+  },
+  latitude: {
+    type: Number,
+    required: [true, "Latitude required"],
+    min: [-90, "Invalid coordinates"],
+    max: [90, "Invalid coordinates"],
+  },
+  longitude: {
+    type: Number,
+    required: [true, "Longitude required"],
+    min: [-180, "Invalid coordinates"],
+    max: [180, "Invalid coordinates"],
+  },
+  city: { type: String },
   created_at: {
     type: String,
     default: Date().substring(0, 15),
@@ -51,6 +86,7 @@ const EventSchema = new Schema<IEvent>({
 });
 
 EventSchema.index({ title: 1, start_date: 1, location: 1 }, { unique: true });
+EventSchema.index({ country: 1, start_date: 1 });
 
 EventSchema.set("toJSON", { getters: true, virtuals: true });
 
@@ -60,10 +96,10 @@ EventSchema.virtual("ended").get(function () {
 
 EventSchema.post(
   "save",
-  function (error: Error, _: IUser, next: (err?: Error) => void) {
+  function (error: Error, _doc: StoredEvent, next: (err?: Error) => void) {
     if (error.name !== "MongoServerError") return next(error);
-    return next(new Error("Event already exists"));
+    return next(new HttpError(400, "Event already exists") as unknown as Error);
   },
 );
 
-export default model<IEvent>("Event", EventSchema);
+export default model<StoredEvent>("Event", EventSchema);

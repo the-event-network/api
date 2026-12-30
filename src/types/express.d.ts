@@ -1,8 +1,8 @@
-import { IUser } from "../interfaces/entities";
+import AuthUser from "../interfaces/AuthUser";
 
 declare module "express-serve-static-core" {
   interface Request {
-    user: IUser;
+    user: AuthUser;
     file: Express.Multer.File;
   }
 }

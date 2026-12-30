@@ -8,7 +8,13 @@
       "email": "ceibodigital@example.com",
       "birthdate": "2024-05-30",
       "address": "calle falsa 123",
-      "preferences": ["Art & Culture", "Food & Drinks", "Party"]
+      "preferences": [
+        "Art & Culture",
+        "Food & Drinks",
+        "Party"
+      ],
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "johndoe",
@@ -16,7 +22,9 @@
       "first_name": "John",
       "last_name": "Doe",
       "email": "johndoe@example.com",
-      "birthdate": "1985-10-15"
+      "birthdate": "1985-10-15",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "janedoe",
@@ -24,7 +32,9 @@
       "first_name": "Jane",
       "last_name": "Doe",
       "email": "janedoe@example.com",
-      "birthdate": "1990-05-22"
+      "birthdate": "1990-05-22",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "peterparker",
@@ -32,7 +42,9 @@
       "first_name": "Peter",
       "last_name": "Parker",
       "email": "peterparker@example.com",
-      "birthdate": "1997-08-04"
+      "birthdate": "1997-08-04",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "brucewayne",
@@ -40,7 +52,9 @@
       "first_name": "Bruce",
       "last_name": "Wayne",
       "email": "brucewayne@example.com",
-      "birthdate": "1978-06-15"
+      "birthdate": "1978-06-15",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "superman",
@@ -48,7 +62,9 @@
       "first_name": "Clark",
       "last_name": "Kent",
       "email": "clarkkent@example.com",
-      "birthdate": "1983-03-23"
+      "birthdate": "1983-03-23",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "ironman",
@@ -56,7 +72,9 @@
       "first_name": "Tony",
       "last_name": "Stark",
       "email": "tonystark@example.com",
-      "birthdate": "1970-05-29"
+      "birthdate": "1970-05-29",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "natasharomanoff",
@@ -64,7 +82,9 @@
       "first_name": "Natasha",
       "last_name": "Romanoff",
       "email": "natasharomanoff@example.com",
-      "birthdate": "1984-11-22"
+      "birthdate": "1984-11-22",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "wadewinston",
@@ -72,7 +92,9 @@
       "first_name": "Wade",
       "last_name": "Winston",
       "email": "wadewinston@example.com",
-      "birthdate": "1979-02-04"
+      "birthdate": "1979-02-04",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "aquaman",
@@ -80,7 +102,9 @@
       "first_name": "Arthur",
       "last_name": "Smith",
       "email": "arthursmith@example.com",
-      "birthdate": "1989-01-05"
+      "birthdate": "1989-01-05",
+      "country": "MX",
+      "language": "es"
     },
     {
       "username": "dianaprince",
@@ -88,7 +112,9 @@
       "first_name": "Diana",
       "last_name": "Prince",
       "email": "dianaprince@example.com",
-      "birthdate": "1981-07-20"
+      "birthdate": "1981-07-20",
+      "country": "MX",
+      "language": "es"
     }
   ],
   "categories": [
@@ -137,7 +163,11 @@
       "location": "Convention Center",
       "img": "https://cdn.pixabay.com/photo/2016/08/16/09/53/international-conference-1597531_1280.jpg",
       "category": "Conference",
-      "createdBy": "ironman"
+      "createdBy": "ironman",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.0433,
+      "longitude": -98.2016
     },
     {
       "title": "Maria & Juan's Wedding",
@@ -147,7 +177,11 @@
       "category": "Party",
       "start_date": "2027-07-18T21:00:00.000Z",
       "end_date": "2027-07-18T22:00:00.000Z",
-      "createdBy": "wadewinston"
+      "createdBy": "wadewinston",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.046,
+      "longitude": -98.212
     },
     {
       "title": "Birthday Party",
@@ -157,7 +191,11 @@
       "category": "Party",
       "start_date": "2027-12-05T14:00:00.000Z",
       "end_date": "2027-12-05T16:00:00.000Z",
-      "createdBy": "clubDelPlan"
+      "createdBy": "clubDelPlan",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.039,
+      "longitude": -98.195
     },
     {
       "title": "Rock Concert",
@@ -167,7 +205,11 @@
       "category": "Music",
       "start_date": "2027-07-22T21:00:00.000Z",
       "end_date": "2027-07-22T23:00:00.000Z",
-      "createdBy": "brucewayne"
+      "createdBy": "brucewayne",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.047,
+      "longitude": -98.21
     },
     {
       "title": "Graduation Party",
@@ -177,7 +219,11 @@
       "category": "Party",
       "start_date": "2027-03-25T17:00:00.000Z",
       "end_date": "2027-03-25T18:00:00.000Z",
-      "createdBy": "superman"
+      "createdBy": "superman",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.05,
+      "longitude": -98.22
     },
     {
       "title": "Film Festival",
@@ -187,7 +233,11 @@
       "category": "Art & Culture",
       "start_date": "2024-05-08T15:00:00.000Z",
       "end_date": "2024-05-08T20:00:00.000Z",
-      "createdBy": "aquaman"
+      "createdBy": "aquaman",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.041,
+      "longitude": -98.205
     },
     {
       "title": "Gastronomic Fair",
@@ -198,27 +248,82 @@
       "private": true,
       "start_date": "2027-01-30T13:00:00.000Z",
       "end_date": "2027-01-30T15:00:00.000Z",
-      "createdBy": "johndoe"
+      "createdBy": "johndoe",
+      "country": "MX",
+      "city": "Puebla",
+      "latitude": 19.044,
+      "longitude": -98.198
     }
   ],
   "roles": [
-    { "user": "johndoe", "event": "Birthday Party" },
-    { "user": "superman", "event": "Birthday Party" },
-    { "user": "aquaman", "event": "Birthday Party" },
-    { "user": "ironman", "event": "Gastronomic Fair" },
-    { "user": "wadewinston", "event": "Gastronomic Fair" },
-    { "user": "brucewayne", "event": "Gastronomic Fair" },
-    { "user": "aquaman", "event": "Graduation Party" },
-    { "user": "ironman", "event": "Graduation Party" },
-    { "user": "johndoe", "event": "Film Festival" },
-    { "user": "superman", "event": "Film Festival" },
-    { "user": "wadewinston", "event": "Rock Concert" },
-    { "user": "ironman", "event": "Maria & Juan's Wedding" },
-    { "user": "superman", "event": "Maria & Juan's Wedding" },
-    { "user": "johndoe", "event": "Maria & Juan's Wedding" },
-    { "user": "wadewinston", "event": "New Product Launch" },
-    { "user": "clubDelPlan", "event": "Film Festival" },
-    { "user": "clubDelPlan", "event": "Gastronomic Fair" }
+    {
+      "user": "johndoe",
+      "event": "Birthday Party"
+    },
+    {
+      "user": "superman",
+      "event": "Birthday Party"
+    },
+    {
+      "user": "aquaman",
+      "event": "Birthday Party"
+    },
+    {
+      "user": "ironman",
+      "event": "Gastronomic Fair"
+    },
+    {
+      "user": "wadewinston",
+      "event": "Gastronomic Fair"
+    },
+    {
+      "user": "brucewayne",
+      "event": "Gastronomic Fair"
+    },
+    {
+      "user": "aquaman",
+      "event": "Graduation Party"
+    },
+    {
+      "user": "ironman",
+      "event": "Graduation Party"
+    },
+    {
+      "user": "johndoe",
+      "event": "Film Festival"
+    },
+    {
+      "user": "superman",
+      "event": "Film Festival"
+    },
+    {
+      "user": "wadewinston",
+      "event": "Rock Concert"
+    },
+    {
+      "user": "ironman",
+      "event": "Maria & Juan's Wedding"
+    },
+    {
+      "user": "superman",
+      "event": "Maria & Juan's Wedding"
+    },
+    {
+      "user": "johndoe",
+      "event": "Maria & Juan's Wedding"
+    },
+    {
+      "user": "wadewinston",
+      "event": "New Product Launch"
+    },
+    {
+      "user": "clubDelPlan",
+      "event": "Film Festival"
+    },
+    {
+      "user": "clubDelPlan",
+      "event": "Gastronomic Fair"
+    }
   ],
   "comments": [
     {

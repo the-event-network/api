@@ -8,4 +8,7 @@ export default interface EventOptions {
   maxDate?: Date;
   preferences?: string[];
   createdBy?: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
 }

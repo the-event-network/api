@@ -1,6 +1,8 @@
 import ICategory from "./Category";
 import IEvent from "./Event";
 
+export type Language = "en" | "es";
+
 export default interface IUser {
   _id: string;
   username: string;
@@ -13,6 +15,9 @@ export default interface IUser {
   phone?: string;
   profile_img?: string;
   address?: string;
+  country?: string;
+  language: Language;
+  disabled: boolean;
   preferences: ICategory[];
   new_user: boolean;
   friends: IUser[];

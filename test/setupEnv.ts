@@ -1,0 +1,9 @@
+process.env.NODE_ENV = "test";
+process.env.JWT_SECRET = "test-secret";
+process.env.ORIGIN = "http://localhost:3000";
+process.env.TRUST_PROXY = "1";
+process.env.GEOCODER_USER_AGENT = "the-event-network-test/1.0";
+process.env.GEOCODER_CONTACT_EMAIL = "test@theeventnetwork.test";
+process.env.GEOCODER_THROTTLE_MS = "0";
+process.env.GEO_BACKFILL_DEFAULT_COUNTRY = "MX";
+if (!process.env.MONGOMS_VERSION) process.env.MONGOMS_VERSION = "7.0.14";
