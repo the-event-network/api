@@ -75,16 +75,20 @@ export function fromDtoToEntity(userDto: UserDto): Partial<IUser> {
     new_user,
   } = userDto;
 
+  const normalizedEmail =
+    typeof email === "string" ? email.trim().toLowerCase() : "";
   const userEntity: Partial<IUser> = {
     username,
     password,
-    email,
+    email: normalizedEmail,
     first_name,
     last_name,
   };
 
   if (birthdate) userEntity.birthdate = new Date(birthdate);
-  if (phone) userEntity.phone = phone;
+  if (typeof phone === "string" && phone) {
+    userEntity.phone = phone.replace(/\D/g, "");
+  }
   if (profile_img) userEntity.profile_img = profile_img;
   if (address) userEntity.address = address;
   if (country) userEntity.country = country;

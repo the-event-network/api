@@ -1,10 +1,8 @@
-import dotenv from "dotenv";
+import "./config/loadEnv";
 import mongoose from "mongoose";
 import { createApp } from "./app";
 import redisClient from "./cache/client";
 import { printError, printLine } from "./utils/cli";
-
-dotenv.config();
 
 const app = createApp();
 

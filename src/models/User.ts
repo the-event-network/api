@@ -10,6 +10,7 @@ import {
 import { Schema, model, Error as MongoError } from "mongoose";
 import { IUser } from "../interfaces/entities";
 import HttpError from "../interfaces/HttpError";
+import duplicateMessage from "../utils/duplicateMessage";
 
 export type StoredUser = Omit<
   IUser,
@@ -65,6 +66,8 @@ const UserSchema = new Schema<StoredUser>({
     type: String,
     required: [true, "Email required"],
     unique: true,
+    lowercase: true,
+    trim: true,
     validate: [isEmail, "Invalid email"],
   },
   birthdate: {
@@ -74,6 +77,8 @@ const UserSchema = new Schema<StoredUser>({
     type: String,
     unique: true,
     sparse: true,
+    set: (value: string) =>
+      typeof value === "string" ? value.replace(/\D/g, "") : value,
     validate: [isMobilePhone, "Invalid phone number"],
   },
   profile_img: {
@@ -137,17 +142,9 @@ UserSchema.post<StoredUser>(
   "save",
   function (error: Error, _doc: StoredUser, next: (err?: MongoError) => void) {
     if (error.name !== "MongoServerError") return next(error);
-
-    const keyValue = (error as Error & { keyValue?: Record<string, unknown> })
-      .keyValue;
-    const field = keyValue ? Object.keys(keyValue)[0] : undefined;
-    const messages: Record<string, string> = {
-      email: "Email already in use",
-      phone: "Phone number already in use",
-      username: "Username already in use",
-    };
-    const message = (field && messages[field]) || "An error occurred";
-    return next(new HttpError(400, message) as unknown as MongoError);
+    return next(
+      new HttpError(400, duplicateMessage(error)) as unknown as MongoError,
+    );
   },
 );
 

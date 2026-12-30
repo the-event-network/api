@@ -1,3 +1,4 @@
+import { Types } from "mongoose";
 import { EventOptions, CategoryOptions } from "../interfaces/options";
 import HttpError from "../interfaces/HttpError";
 import { IUser } from "../interfaces/entities";
@@ -31,6 +32,46 @@ const EMPTY_GEO: GeoContext = {
   longitude: null,
   source: "none",
 };
+
+function ensureEventId(eventId: string): string {
+  if (!Types.ObjectId.isValid(eventId)) {
+    throw new HttpError(400, "Invalid identifier");
+  }
+  return eventId;
+}
+
+function parseDateOption(value: unknown): Date | undefined {
+  if (value === undefined || value === null || value === "") return undefined;
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) {
+      throw new HttpError(400, "Invalid date");
+    }
+    return value;
+  }
+  if (typeof value === "string") {
+    const parsed = new Date(value);
+    if (Number.isNaN(parsed.getTime())) {
+      throw new HttpError(400, "Invalid date");
+    }
+    return parsed;
+  }
+  throw new HttpError(400, "Invalid date");
+}
+
+function normalizeDateOptions(options: EventOptions): EventOptions {
+  const normalized: EventOptions = { ...options };
+  if ("minDate" in options) {
+    const minDate = parseDateOption(options.minDate);
+    if (minDate) normalized.minDate = minDate;
+    else delete normalized.minDate;
+  }
+  if ("maxDate" in options) {
+    const maxDate = parseDateOption(options.maxDate);
+    if (maxDate) normalized.maxDate = maxDate;
+    else delete normalized.maxDate;
+  }
+  return normalized;
+}
 
 function resolveCountry(value: unknown): string {
   const country = normalizeCountry(value);
@@ -102,6 +143,7 @@ function geoCacheDescriptor(geo: GeoContext): string {
 }
 
 export async function enroll(eventId: string, userId: string) {
+  ensureEventId(eventId);
   const event = await eventRepository.addUser(eventId, userId);
   if (!event) throw new HttpError(404, "Event not found");
 
@@ -139,6 +181,7 @@ export async function getUserRatingForEvent(userId: string, eventId: string) {
 }
 
 export async function stopParticipating(user: AuthUser, eventId: string) {
+  ensureEventId(eventId);
   const event = await eventRepository.findOneById(eventId);
   if (!event) throw new HttpError(404, "Event not found");
 
@@ -185,10 +228,11 @@ export async function getEvents(
   options: EventOptions,
   geo: GeoContext = EMPTY_GEO,
 ) {
-  const query = queryWithGeo(options, geo);
+  const normalizedOptions = normalizeDateOptions(options);
+  const query = queryWithGeo(normalizedOptions, geo);
   const descriptor = {
     kind: "feed",
-    options: { ...options, geo: geoCacheDescriptor(geo) },
+    options: { ...normalizedOptions, geo: geoCacheDescriptor(geo) },
   };
   const result = await getOrSet(eventListKey(descriptor), EVENT_LIST_TTL, () =>
     eventRepository.findAll(query),
@@ -243,10 +287,11 @@ export async function getEventsByQuery(
   query: EventOptions,
   geo: GeoContext = EMPTY_GEO,
 ) {
-  const resolvedQuery = queryWithGeo(query, geo);
+  const normalizedQuery = normalizeDateOptions(query);
+  const resolvedQuery = queryWithGeo(normalizedQuery, geo);
   const descriptor = {
     kind: "search",
-    options: { ...query, geo: geoCacheDescriptor(geo) },
+    options: { ...normalizedQuery, geo: geoCacheDescriptor(geo) },
   };
   const result = await getOrSet(eventListKey(descriptor), EVENT_LIST_TTL, () =>
     eventRepository.findAll(resolvedQuery),

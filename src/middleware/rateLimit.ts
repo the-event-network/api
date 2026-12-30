@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import { rateLimit, ipKeyGenerator } from "express-rate-limit";
+import isRecord from "../utils/isRecord";
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const ONE_HOUR = 60 * 60 * 1000;
@@ -10,9 +11,8 @@ function clientIp(req: Request): string {
 
 function normalizedUsername(req: Request): string {
   const body: unknown = req.body;
-  if (typeof body !== "object" || body === null) return "";
-  const record = body as Record<string, unknown>;
-  const username = record.username;
+  if (!isRecord(body)) return "";
+  const username = body.username;
   return typeof username === "string" ? username.trim().toLowerCase() : "";
 }
 
@@ -26,6 +26,7 @@ export function createLoginLimiter() {
   return rateLimit({
     windowMs: FIFTEEN_MINUTES,
     limit: 10,
+    skipSuccessfulRequests: true,
     standardHeaders: true,
     legacyHeaders: false,
     keyGenerator: (req: Request) =>

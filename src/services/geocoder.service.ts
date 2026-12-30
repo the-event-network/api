@@ -1,5 +1,6 @@
 import { getOrSet } from "../cache";
 import HttpError from "../interfaces/HttpError";
+import isRecord from "../utils/isRecord";
 import { normalizeCountry, normalizeLocation } from "../utils/geo";
 
 export interface GeocodeResult {
@@ -12,10 +13,6 @@ const GEOCODE_TTL_SECONDS = 60 * 60 * 24 * 30;
 const GEOCODE_TIMEOUT_MS = 5000;
 const GEOCODE_ERROR_MESSAGE =
   "Location could not be geocoded; provide latitude and longitude";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
 
 function extractCity(entry: Record<string, unknown>): string | undefined {
   if (!isRecord(entry.address)) return undefined;

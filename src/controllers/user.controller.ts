@@ -45,7 +45,7 @@ export async function addPreferences(req: Request, res: Response) {
 export async function matchContacts(req: Request, res: Response) {
   try {
     const body = (req.body ?? {}) as { emails?: unknown; phones?: unknown };
-    const result = await userService.matchContacts({
+    const result = await userService.matchContacts(req.user._id, {
       emails: body.emails,
       phones: body.phones,
     });

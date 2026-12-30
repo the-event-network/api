@@ -53,25 +53,28 @@ function headerValue(value: string | string[] | undefined): string | null {
   return null;
 }
 
-export function clientIpCandidates(req: Request): string[] {
-  const candidates: string[] = [];
-  const push = (raw: string | null | undefined): void => {
-    if (!raw) return;
-    const normalized = normalizeIp(raw);
-    if (isPublicIp(normalized) && !candidates.includes(normalized)) {
-      candidates.push(normalized);
-    }
-  };
+function firstPublicForwardedIp(header: string | null): string | null {
+  if (!header) return null;
+  for (const entry of header.split(",")) {
+    const normalized = normalizeIp(entry);
+    if (isPublicIp(normalized)) return normalized;
+  }
+  return null;
+}
 
-  push(req.ip);
-  push(headerValue(req.headers["x-nf-client-connection-ip"]));
-
-  const forwarded = headerValue(req.headers["x-forwarded-for"]);
-  if (forwarded) {
-    forwarded.split(",").forEach((entry) => push(entry));
+export function resolveClientIp(req: Request): string | null {
+  if (req.ip) {
+    const requestIp = normalizeIp(req.ip);
+    if (isPublicIp(requestIp)) return requestIp;
   }
 
-  return candidates;
+  const netlifyIp = headerValue(req.headers["x-nf-client-connection-ip"]);
+  if (netlifyIp) {
+    const normalized = normalizeIp(netlifyIp);
+    if (isPublicIp(normalized)) return normalized;
+  }
+
+  return firstPublicForwardedIp(headerValue(req.headers["x-forwarded-for"]));
 }
 
 export function lookupIp(ip: string): GeoPoint | null {
@@ -90,9 +93,7 @@ export function lookupIp(ip: string): GeoPoint | null {
 }
 
 export function resolveRequestGeo(req: Request): GeoPoint | null {
-  for (const candidate of clientIpCandidates(req)) {
-    const geo = lookupIp(candidate);
-    if (geo) return geo;
-  }
-  return null;
+  const ip = resolveClientIp(req);
+  if (!ip) return null;
+  return lookupIp(ip);
 }

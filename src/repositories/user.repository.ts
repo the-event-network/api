@@ -86,6 +86,22 @@ export async function updateOneById(
   return user as unknown as IUser | null;
 }
 
+export async function unsetUserFields(
+  userId: string,
+  fields: string[],
+): Promise<IUser | null> {
+  const unset: Record<string, ""> = {};
+  fields.forEach((field) => {
+    unset[field] = "";
+  });
+  const user = await User.findByIdAndUpdate(
+    userId,
+    { $unset: unset },
+    { returnDocument: "after", select: "-password -salt -__v" },
+  );
+  return user as unknown as IUser | null;
+}
+
 export async function getPayload(
   query: UserOptions = {},
 ): Promise<IUser | null> {
@@ -150,15 +166,75 @@ export async function findAll(
 }
 
 export async function matchContacts(
+  userId: string,
   emails: string[],
   phones: string[],
 ): Promise<IUser[]> {
-  const conditions: NonNullable<WhereClause["$or"]> = [];
-  if (emails.length > 0) conditions.push({ email: { $in: emails } });
-  if (phones.length > 0) conditions.push({ phone: { $in: phones } });
-  if (conditions.length === 0) return [];
+  if (emails.length === 0 && phones.length === 0) return [];
 
-  const users = await User.find({ $or: conditions }).select(PUBLIC_USER_SELECT);
+  const phoneSuffixes = Array.from(
+    new Set(
+      phones.map((phone) => (phone.length >= 10 ? phone.slice(-10) : phone)),
+    ),
+  );
+  const conditions: Array<Record<string, unknown>> = [];
+  if (emails.length > 0) {
+    conditions.push({ normalizedEmail: { $in: emails } });
+  }
+  if (phones.length > 0) {
+    conditions.push({ normalizedPhone: { $in: phones } });
+    conditions.push({ normalizedPhoneSuffix: { $in: phoneSuffixes } });
+  }
+
+  const users = await User.aggregate([
+    { $match: { _id: { $ne: new Types.ObjectId(userId) } } },
+    {
+      $addFields: {
+        normalizedEmail: { $toLower: { $ifNull: ["$email", ""] } },
+        normalizedPhone: {
+          $reduce: {
+            input: {
+              $regexFindAll: {
+                input: { $ifNull: ["$phone", ""] },
+                regex: "[0-9]",
+              },
+            },
+            initialValue: "",
+            in: { $concat: ["$$value", "$$this.match"] },
+          },
+        },
+      },
+    },
+    {
+      $addFields: {
+        normalizedPhoneSuffix: {
+          $cond: [
+            { $gte: [{ $strLenCP: "$normalizedPhone" }, 10] },
+            {
+              $substrCP: [
+                "$normalizedPhone",
+                { $subtract: [{ $strLenCP: "$normalizedPhone" }, 10] },
+                10,
+              ],
+            },
+            "$normalizedPhone",
+          ],
+        },
+      },
+    },
+    { $match: { $or: conditions } },
+    {
+      $project: {
+        _id: 1,
+        username: 1,
+        first_name: 1,
+        last_name: 1,
+        profile_img: 1,
+        rating: 1,
+        country: 1,
+      },
+    },
+  ]);
   return users as unknown as IUser[];
 }
 

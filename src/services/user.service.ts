@@ -134,6 +134,7 @@ export async function updateUser(
   body: Record<string, unknown>,
 ) {
   const update: Partial<IUser> = {};
+  const unsetFields: string[] = [];
   const stringFields = [
     "first_name",
     "last_name",
@@ -145,7 +146,10 @@ export async function updateUser(
 
   for (const field of stringFields) {
     const value = body[field];
-    if (typeof value === "string") update[field] = value;
+    if (typeof value !== "string") continue;
+    if (field === "email") update[field] = value.trim().toLowerCase();
+    else if (field === "phone") update[field] = value.replace(/\D/g, "");
+    else update[field] = value;
   }
 
   if (body.birthdate !== undefined && body.birthdate !== null) {
@@ -156,22 +160,48 @@ export async function updateUser(
     update.birthdate = birthdate;
   }
 
-  const country = parseCountryInput(body.country);
-  if (country) update.country = country;
+  if ("country" in body) {
+    const rawCountry = body.country;
+    if (
+      rawCountry === null ||
+      (typeof rawCountry === "string" && rawCountry.trim() === "")
+    ) {
+      unsetFields.push("country");
+    } else {
+      const country = parseCountryInput(rawCountry);
+      if (country) update.country = country;
+    }
+  }
 
-  const language = parseLanguageInput(body.language);
-  if (language) update.language = language;
+  if ("language" in body) {
+    const rawLanguage = body.language;
+    if (
+      rawLanguage === null ||
+      (typeof rawLanguage === "string" && rawLanguage.trim() === "")
+    ) {
+      unsetFields.push("language");
+    } else {
+      const language = parseLanguageInput(rawLanguage);
+      if (language) update.language = language;
+    }
+  }
 
   if (Object.keys(update).length > 0) {
     await userRepository.updateOneById(userId, update);
   }
+  if (unsetFields.length > 0) {
+    await userRepository.unsetUserFields(userId, unsetFields);
+  }
   return await getOwnProfile(userId);
 }
 
-export async function matchContacts(input: {
-  emails?: unknown;
-  phones?: unknown;
-}) {
+export async function matchContacts(
+  userId: string,
+  input: {
+    emails?: unknown;
+    phones?: unknown;
+  },
+) {
   if (input.emails !== undefined && !Array.isArray(input.emails)) {
     throw new HttpError(400, "Invalid contacts");
   }
@@ -181,7 +211,7 @@ export async function matchContacts(input: {
   const rawEmails: unknown[] = input.emails ?? [];
   const rawPhones: unknown[] = input.phones ?? [];
   if (rawEmails.length > MAX_CONTACTS || rawPhones.length > MAX_CONTACTS) {
-    throw new HttpError(400, "Too many contacts");
+    throw new HttpError(400, "Too many contacts (max 500 per list)");
   }
 
   const emails = Array.from(
@@ -201,36 +231,35 @@ export async function matchContacts(input: {
     ),
   );
 
-  const users = await userRepository.matchContacts(emails, phones);
+  const users = await userRepository.matchContacts(userId, emails, phones);
   const data = users.map((user) => userMapper.toPublicProfile(user));
   return { data, total: data.length };
 }
 
+function normalizedFriendId(userId: string, friendId: unknown): string {
+  if (typeof friendId !== "string" || !Types.ObjectId.isValid(friendId)) {
+    throw new HttpError(400, "Invalid friend id");
+  }
+  const userObjectId = new Types.ObjectId(userId);
+  const friendObjectId = new Types.ObjectId(friendId);
+  if (userObjectId.equals(friendObjectId)) {
+    throw new HttpError(400, "Cannot use yourself as a friend");
+  }
+  return friendObjectId.toString();
+}
+
 export async function addFriend(userId: string, friendId: unknown) {
-  if (typeof friendId !== "string" || friendId.trim() === "") {
-    throw new HttpError(404, "User not found");
-  }
-  if (String(userId) === friendId) {
-    throw new HttpError(400, "Cannot add yourself as a friend");
-  }
-  if (!Types.ObjectId.isValid(friendId)) {
-    throw new HttpError(404, "User not found");
-  }
-  const friend = await userRepository.findPublicById(friendId);
+  const targetId = normalizedFriendId(userId, friendId);
+  const friend = await userRepository.findPublicById(targetId);
   if (!friend) throw new HttpError(404, "User not found");
-  await userRepository.addFriendRefs(userId, friendId);
+  await userRepository.addFriendRefs(userId, targetId);
 }
 
 export async function removeUserFriend(userId: string, friendId: string) {
-  if (String(userId) === friendId) {
-    throw new HttpError(400, "Cannot remove yourself as a friend");
-  }
-  if (!Types.ObjectId.isValid(friendId)) {
-    throw new HttpError(404, "User not found");
-  }
-  const friend = await userRepository.findPublicById(friendId);
+  const targetId = normalizedFriendId(userId, friendId);
+  const friend = await userRepository.findPublicById(targetId);
   if (!friend) throw new HttpError(404, "User not found");
-  await userRepository.removeFriendRefs(userId, friendId);
+  await userRepository.removeFriendRefs(userId, targetId);
 }
 
 export async function getUserFriends(userId: string) {

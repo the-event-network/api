@@ -157,6 +157,27 @@ describe("auth and security", () => {
       .set(bearer("bad-token"));
     expect(search.status).toBe(200);
     expect(Array.isArray(search.body.data)).toBe(true);
+
+    const disabled = await createUser({ disabled: true });
+    const disabledGeo = await request(app)
+      .get("/api/geo")
+      .set(bearer(disabled.token));
+    expect(disabledGeo.status).toBe(200);
+    expect(disabledGeo.body.source).toBe("none");
+    expect(disabledGeo.body.country).toBeNull();
+  });
+
+  it("does not count successful logins against the login limiter", async () => {
+    const { user, password } = await createUser();
+    const app = createApp();
+    for (let i = 0; i < 11; i += 1) {
+      const response = await request(app)
+        .post("/api/auth/login")
+        .set("X-Forwarded-For", "5.5.5.5")
+        .send({ username: user.username, password });
+      expect(response.status).toBe(200);
+      expect(typeof response.body.token).toBe("string");
+    }
   });
 
   it("rate limits login per IP and username", async () => {

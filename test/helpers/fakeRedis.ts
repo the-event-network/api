@@ -12,10 +12,6 @@ export function resetFakeRedis(): void {
   store.clear();
 }
 
-export function readFakeRedis(key: string): string | undefined {
-  return store.get(key);
-}
-
 export function fakeRedisKeys(): string[] {
   return Array.from(store.keys());
 }

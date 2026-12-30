@@ -40,12 +40,12 @@ export async function deleteAccountData(
   const createdEventIds = createdEvents.map((event) => event._id);
 
   const userComments = await Comment.find({ user: targetId })
-    .select("_id")
+    .select("_id event")
     .session(session ?? null);
   const createdEventComments =
     createdEventIds.length > 0
       ? await Comment.find({ event: { $in: createdEventIds } })
-          .select("_id")
+          .select("_id event")
           .session(session ?? null)
       : [];
 
@@ -69,6 +69,8 @@ export async function deleteAccountData(
     ...createdEventIds,
     ...attendedEvents.map((event) => event._id),
     ...ratings.map((rating) => rating.event),
+    ...userComments.map((comment) => comment.event),
+    ...createdEventComments.map((comment) => comment.event),
   ].forEach((eventId) => {
     if (eventId) affectedEventIds.add(String(eventId));
   });

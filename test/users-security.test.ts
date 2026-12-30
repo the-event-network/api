@@ -268,6 +268,109 @@ describe("users security and privacy", () => {
     expect(anonymous.status).toBe(401);
   });
 
+  it("matches legacy uppercase emails and formatted phones and excludes self", async () => {
+    const suffix = uniqueSuffix();
+    const viewer = await createUser({
+      email: `viewer_${suffix}@test.com`,
+      phone: "5550001111",
+    });
+    const stored = await createUser();
+    const legacyEmail = `Maria.${suffix}@Example.COM`;
+    const legacyPhone = "555-123-4567";
+    await User.collection.updateOne(
+      { _id: new Types.ObjectId(stored.user._id) },
+      { $set: { email: legacyEmail, phone: legacyPhone } },
+    );
+    const app = createApp();
+
+    const response = await request(app)
+      .post("/api/users/match-contacts")
+      .set(bearer(viewer.token))
+      .send({
+        emails: [
+          ` ${legacyEmail.toLowerCase()} `,
+          viewer.user.email.toUpperCase(),
+        ],
+        phones: ["5551234567", "555-000-1111"],
+      });
+
+    expect(response.status).toBe(200);
+    expect(response.body.total).toBe(1);
+    expect(response.body.data).toHaveLength(1);
+    expect(response.body.data[0]._id).toBe(String(stored.user._id));
+    expect(JSON.stringify(response.body)).not.toContain(
+      String(viewer.user._id),
+    );
+    expect(JSON.stringify(response.body)).not.toContain(legacyEmail);
+    expect(JSON.stringify(response.body)).not.toContain(legacyPhone);
+  });
+
+  it("normalizes email and phone on signup and profile updates", async () => {
+    const app = createApp();
+    const suffix = uniqueSuffix();
+    const signupEmail = `Signup.${suffix}@Example.COM`;
+    const signup = await request(app)
+      .post("/api/auth/signup")
+      .send({
+        username: `norm_${suffix}`,
+        email: signupEmail,
+        password: "StrongPass1!",
+        phone: "+52 55 1234 5678",
+      });
+    expect(signup.status).toBe(200);
+    const created = await User.findOne({ username: `norm_${suffix}` });
+    expect(created?.email).toBe(signupEmail.toLowerCase());
+    expect(created?.phone).toBe("525512345678");
+
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({
+        username: `norm_${suffix}`,
+        password: "StrongPass1!",
+      });
+    expect(login.status).toBe(200);
+    const updatedEmail = `Updated.${suffix}@Example.COM`;
+    const updated = await request(app)
+      .put("/api/users")
+      .set(bearer(login.body.token))
+      .send({ email: updatedEmail, phone: "(555) 123-4567" });
+    expect(updated.status).toBe(200);
+    expect(updated.body.email).toBe(updatedEmail.toLowerCase());
+    expect(updated.body.phone).toBe("5551234567");
+
+    const stored = await User.findById(created?._id);
+    expect(stored?.email).toBe(updatedEmail.toLowerCase());
+    expect(stored?.phone).toBe("5551234567");
+  });
+
+  it("clears country and language with null or empty on PUT /users", async () => {
+    const { user, token } = await createUser({
+      country: "MX",
+      language: "es",
+    });
+    const app = createApp();
+
+    const response = await request(app)
+      .put("/api/users")
+      .set(bearer(token))
+      .send({ country: null, language: "" });
+    expect(response.status).toBe(200);
+    expect(response.body.country).toBeUndefined();
+    expect(response.body.language).toBe("en");
+
+    const stored = await User.findById(user._id);
+    expect(stored?.language).toBe("en");
+    const raw = await User.collection.findOne({
+      _id: new Types.ObjectId(user._id),
+    });
+    expect(raw?.country).toBeUndefined();
+    expect(raw?.language).toBeUndefined();
+
+    const geo = await request(app).get("/api/geo").set(bearer(token));
+    expect(geo.status).toBe(200);
+    expect(geo.body.source).toBe("none");
+  });
+
   it("keeps friend add and remove symmetric and idempotent", async () => {
     const userA = await createUser();
     const userB = await createUser();
@@ -306,6 +409,24 @@ describe("users security and privacy", () => {
       .send({ friendId: String(userA.user._id) });
     expect(self.status).toBe(400);
 
+    const selfUppercase = await request(app)
+      .post("/api/users/add-friend")
+      .set(bearer(userA.token))
+      .send({ friendId: String(userA.user._id).toUpperCase() });
+    expect(selfUppercase.status).toBe(400);
+
+    const missingFriend = await request(app)
+      .post("/api/users/add-friend")
+      .set(bearer(userA.token))
+      .send({});
+    expect(missingFriend.status).toBe(400);
+
+    const malformedFriend = await request(app)
+      .post("/api/users/add-friend")
+      .set(bearer(userA.token))
+      .send({ friendId: "not-an-id" });
+    expect(malformedFriend.status).toBe(400);
+
     const unknown = await request(app)
       .post("/api/users/add-friend")
       .set(bearer(userA.token))
@@ -330,6 +451,11 @@ describe("users security and privacy", () => {
       .put(`/api/users/remove-friend/${userA.user._id}`)
       .set(bearer(userA.token));
     expect(removeSelf.status).toBe(400);
+
+    const removeSelfUppercase = await request(app)
+      .put(`/api/users/remove-friend/${String(userA.user._id).toUpperCase()}`)
+      .set(bearer(userA.token));
+    expect(removeSelfUppercase.status).toBe(400);
 
     const removeUnknown = await request(app)
       .put(`/api/users/remove-friend/${new Types.ObjectId().toString()}`)
@@ -467,5 +593,44 @@ describe("users security and privacy", () => {
       .get("/api/users/me")
       .set(bearer(userA.token));
     expect(afterDelete.status).toBe(401);
+  });
+
+  it("clears detail cache for events where the deleted user only commented", async () => {
+    const owner = await createUser();
+    const commenter = await createUser();
+    const app = createApp();
+    const event = await createTestEvent({
+      createdBy: String(owner.user._id),
+      users: [],
+      country: "MX",
+    });
+    const comment = await Comment.create({
+      text: "comment only",
+      user: commenter.user._id,
+      event: event._id,
+    });
+    await Event.updateOne(
+      { _id: event._id },
+      { $addToSet: { comments: comment._id } },
+    );
+
+    const before = await request(app).get(`/api/events/${event._id}`);
+    expect(before.status).toBe(200);
+    expect(before.body.comments).toHaveLength(1);
+    expect(before.body.comments[0].user.username).toBe(commenter.user.username);
+    const detailKey = `events:detail:${event._id}`;
+    expect(fakeRedisKeys()).toContain(detailKey);
+
+    const response = await request(app)
+      .delete("/api/users/me")
+      .set(bearer(commenter.token));
+    expect(response.status).toBe(204);
+    expect(fakeRedisKeys()).not.toContain(detailKey);
+    expect(await Comment.findById(comment._id)).toBeNull();
+
+    const after = await request(app).get(`/api/events/${event._id}`);
+    expect(after.status).toBe(200);
+    expect(after.body.comments).toHaveLength(0);
+    expect(JSON.stringify(after.body)).not.toContain(commenter.user.username);
   });
 });

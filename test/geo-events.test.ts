@@ -170,6 +170,30 @@ describe("geo and country-aware events", () => {
         .set(bearer("invalid"));
       expect(badToken.status).toBe(200);
       expect(badToken.body.source).toBe("ip");
+
+      const previousTrustProxy = process.env.TRUST_PROXY;
+      process.env.TRUST_PROXY = "false";
+      try {
+        const directApp = createApp();
+        const firstNoData = await request(directApp)
+          .get("/api/geo")
+          .set("X-Forwarded-For", "198.51.100.10, 8.8.8.8");
+        expect(firstNoData.status).toBe(200);
+        expect(firstNoData.body.source).toBe("none");
+
+        const firstPublic = await request(directApp)
+          .get("/api/geo")
+          .set("X-Forwarded-For", "10.0.0.5, 200.1.2.3, 8.8.8.8");
+        expect(firstPublic.status).toBe(200);
+        expect(firstPublic.body.country).toBe("AR");
+        expect(firstPublic.body.source).toBe("ip");
+      } finally {
+        if (previousTrustProxy === undefined) {
+          delete process.env.TRUST_PROXY;
+        } else {
+          process.env.TRUST_PROXY = previousTrustProxy;
+        }
+      }
     });
   });
 
@@ -351,6 +375,28 @@ describe("geo and country-aware events", () => {
     });
   });
 
+  it("validates event ids on enroll and stop-participating", async () => {
+    const user = await createUser();
+    const app = createApp();
+
+    const badEnroll = await request(app)
+      .post("/api/events/enroll")
+      .set(bearer(user.token))
+      .send({ eventId: "not-an-event-id" });
+    expect(badEnroll.status).toBe(400);
+
+    const missingEnroll = await request(app)
+      .post("/api/events/enroll")
+      .set(bearer(user.token))
+      .send({ eventId: new Types.ObjectId().toString() });
+    expect(missingEnroll.status).toBe(404);
+
+    const badStop = await request(app)
+      .delete("/api/events/stop-participating/not-an-event-id")
+      .set(bearer(user.token));
+    expect(badStop.status).toBe(400);
+  });
+
   describe("feed filtering and distance ordering", () => {
     it("filters strictly by IP country, orders by Haversine and puts coord-less last", async () => {
       const owner = await createUser();
@@ -473,6 +519,77 @@ describe("geo and country-aware events", () => {
       expect(listKeys.length).toBeGreaterThanOrEqual(3);
       expect(listKeys.some((key) => key.includes("MX"))).toBe(true);
       expect(listKeys.some((key) => key.includes("AR"))).toBe(true);
+    });
+
+    it("parses date filters and rejects invalid dates", async () => {
+      const owner = await createUser();
+      const app = createApp();
+      await createTestEvent({
+        title: "January Event",
+        createdBy: String(owner.user._id),
+        country: "MX",
+        start_date: new Date("2030-01-01T12:00:00.000Z"),
+      });
+      await createTestEvent({
+        title: "March Event",
+        createdBy: String(owner.user._id),
+        country: "MX",
+        start_date: new Date("2030-03-01T12:00:00.000Z"),
+      });
+
+      const invalid = await request(app).get("/api/events?minDate=not-a-date");
+      expect(invalid.status).toBe(400);
+      expect(invalid.body).toEqual({ message: "Invalid date" });
+
+      const minOnly = await request(app).get(
+        "/api/events?minDate=2030-02-01T00:00:00.000Z",
+      );
+      expect(minOnly.status).toBe(200);
+      expect(minOnly.body.total).toBe(1);
+      expect(minOnly.body.data[0].title).toBe("March Event");
+
+      const maxOnly = await request(app).get(
+        "/api/events?maxDate=2030-02-01T00:00:00.000Z",
+      );
+      expect(maxOnly.status).toBe(200);
+      expect(maxOnly.body.total).toBe(1);
+      expect(maxOnly.body.data[0].title).toBe("January Event");
+    });
+
+    it("falls back to IP country after the profile country is cleared", async () => {
+      const user = await createUser({ country: "MX" });
+      const app = createApp();
+      await createTestEvent({
+        title: "Argentina Only",
+        createdBy: String(user.user._id),
+        country: "AR",
+        latitude: -34.6037,
+        longitude: -58.3816,
+      });
+
+      const before = await request(app)
+        .get("/api/events")
+        .set("X-Forwarded-For", "8.8.8.8")
+        .set(bearer(user.token));
+      expect(before.body.meta.country).toBe("MX");
+      expect(before.body.meta.source).toBe("profile");
+      expect(before.body.total).toBe(0);
+
+      const cleared = await request(app)
+        .put("/api/users")
+        .set(bearer(user.token))
+        .send({ country: null });
+      expect(cleared.status).toBe(200);
+
+      const after = await request(app)
+        .get("/api/events")
+        .set("X-Forwarded-For", "200.1.2.3")
+        .set(bearer(user.token));
+      expect(after.status).toBe(200);
+      expect(after.body.meta.country).toBe("AR");
+      expect(after.body.meta.source).toBe("ip");
+      expect(after.body.total).toBe(1);
+      expect(after.body.data[0].title).toBe("Argentina Only");
     });
 
     it("filters recommended events by profile country, preferences and distance", async () => {

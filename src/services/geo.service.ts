@@ -1,6 +1,6 @@
 import { Request } from "express";
 import { resolveRequestGeo } from "../utils/geoIp";
-import { Coordinates, roundCoordinate } from "../utils/geo";
+import { roundCoordinate } from "../utils/geo";
 
 export type GeoSource = "profile" | "ip" | "none";
 
@@ -57,11 +57,6 @@ export function geoCacheKey(geo: GeoContext): GeoCacheKey {
     latitude: geo.latitude === null ? null : roundCoordinate(geo.latitude),
     longitude: geo.longitude === null ? null : roundCoordinate(geo.longitude),
   };
-}
-
-export function geoOrigin(geo: GeoContext): Coordinates | null {
-  if (geo.latitude === null || geo.longitude === null) return null;
-  return { latitude: geo.latitude, longitude: geo.longitude };
 }
 
 export function geoMeta(geo: GeoContext): GeoContext {

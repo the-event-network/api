@@ -1,12 +1,10 @@
+import "../config/loadEnv";
 import crypto from "node:crypto";
 import bcrypt from "bcrypt";
-import dotenv from "dotenv";
 import seedData from "../seeder/data.json";
 import { User } from "../models";
 import { printError, printLine } from "../utils/cli";
 import { DEFAULT_MONGODB_URI, withMongoConnection } from "./mongoConnection";
-
-dotenv.config();
 
 export interface DisableSeedOptions {
   dryRun?: boolean;

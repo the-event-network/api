@@ -1,10 +1,8 @@
 import { Response } from "express";
 import mongoose from "mongoose";
 import HttpError from "../interfaces/HttpError";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null;
-}
+import isRecord from "./isRecord";
+import duplicateMessage from "./duplicateMessage";
 
 function firstValidationMessage(err: mongoose.Error.ValidationError): string {
   const errors = Object.values(err.errors);
@@ -12,19 +10,6 @@ function firstValidationMessage(err: mongoose.Error.ValidationError): string {
     return errors[0].message;
   }
   return "Invalid data";
-}
-
-function duplicateMessage(err: unknown): string {
-  if (!isRecord(err)) return "Duplicate value";
-  const keyValue = err.keyValue;
-  if (!isRecord(keyValue)) return "Duplicate value";
-  const field = Object.keys(keyValue)[0];
-  const messages: Record<string, string> = {
-    email: "Email already in use",
-    phone: "Phone number already in use",
-    username: "Username already in use",
-  };
-  return messages[field] ?? "Duplicate value";
 }
 
 function bodyParserStatus(

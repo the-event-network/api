@@ -1,10 +1,8 @@
+import "../config/loadEnv";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import { generateData } from "../services/seeder.service";
 import { assertSeedAllowed } from "./guard";
 import { printError, printLine } from "../utils/cli";
-
-dotenv.config();
 
 const MONGODB_URI =
   process.env.MONGODB_URI || "mongodb://localhost:27017/eventnetwork";
