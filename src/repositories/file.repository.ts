@@ -8,7 +8,7 @@ export async function upload(file: Express.Multer.File): Promise<string> {
     api_key: process.env.CLOUDINARY_API_KEY,
     api_secret: process.env.CLOUDINARY_API_SECRET,
   });
-  const uploadResult = await cloudinary.uploader.upload(
+  const uploadResult: { secure_url: string } = await cloudinary.uploader.upload(
     `data:${file.mimetype};base64,${file.buffer.toString("base64")}`,
   );
   return uploadResult.secure_url;

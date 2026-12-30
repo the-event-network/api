@@ -5,6 +5,10 @@ export default interface EventDto {
   end_date: string;
   img?: string;
   location: string;
+  country: string;
+  latitude?: number;
+  longitude?: number;
+  city?: string;
   min_age?: number;
   max_age?: number;
   min_to_pay?: number;

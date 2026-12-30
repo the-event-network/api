@@ -1,18 +1,22 @@
 import { Router } from "express";
-import authRoutes from "./auth.routes";
-import eventRoutes from "./event.routes";
-import userRoutes from "./user.routes";
-import commentRoutes from "./comment.routes";
-import fileRoutes from "./file.routes";
-import categoryRoutes from "./category.routes";
+import createAuthRouter from "./auth.routes";
+import createEventRouter from "./event.routes";
+import createUserRouter from "./user.routes";
+import createCommentRouter from "./comment.routes";
+import createFileRouter from "./file.routes";
+import createCategoryRouter from "./category.routes";
+import createGeoRouter from "./geo.routes";
 
-const router = Router();
+export function createRouter(): Router {
+  const router = Router();
+  router.use("/auth", createAuthRouter());
+  router.use("/events", createEventRouter());
+  router.use("/users", createUserRouter());
+  router.use("/geo", createGeoRouter());
+  router.use("/comments", createCommentRouter());
+  router.use("/files", createFileRouter());
+  router.use("/categories", createCategoryRouter());
+  return router;
+}
 
-router.use("/auth", authRoutes);
-router.use("/events", eventRoutes);
-router.use("/users", userRoutes);
-router.use("/comments", commentRoutes);
-router.use("/files", fileRoutes);
-router.use("/categories", categoryRoutes);
-
-export default router;
+export default createRouter;

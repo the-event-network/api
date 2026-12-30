@@ -1,28 +1,33 @@
+import "../config/loadEnv";
 import mongoose from "mongoose";
-import dotenv from "dotenv";
 import { generateData } from "../services/seeder.service";
-
-dotenv.config();
+import { assertSeedAllowed } from "./guard";
+import { printError, printLine } from "../utils/cli";
 
 const MONGODB_URI =
   process.env.MONGODB_URI || "mongodb://localhost:27017/eventnetwork";
 
 const dropAndSeed = async () => {
   try {
+    assertSeedAllowed();
     await mongoose.connect(MONGODB_URI, { autoIndex: true });
 
-    const collections = await mongoose.connection.db.collections();
-    for (let collection of collections) {
-      await collection.drop();
+    const db = mongoose.connection.db;
+    if (db) {
+      const collections = await db.collections();
+      for (const collection of collections) {
+        await collection.drop();
+      }
     }
-    console.log("All collections dropped");
+    printLine("All collections dropped");
 
     await generateData();
-    console.log("All data generated");
-
-    mongoose.connection.close();
+    printLine("All data generated");
   } catch (err) {
-    console.error("Error connecting to MongoDB:", err);
+    printError(err instanceof Error ? err.message : String(err));
+    process.exitCode = 1;
+  } finally {
+    await mongoose.connection.close();
   }
 };
 

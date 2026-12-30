@@ -12,6 +12,10 @@ export default interface IEvent {
   start_date: Date;
   end_date: Date;
   location: string;
+  country: string;
+  latitude: number;
+  longitude: number;
+  city?: string;
   min_age?: number;
   max_age?: number;
   min_to_pay?: number;

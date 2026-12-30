@@ -1,5 +1,6 @@
 import { IComment } from "../interfaces/entities";
 import { Comment } from "../models";
+import { PUBLIC_USER_SELECT } from "../mappers/user.mapper";
 
 export async function findAll(query = {}, pagination = { skip: 0, limit: 20 }) {
   const { skip, limit } = pagination;
@@ -15,8 +16,8 @@ export async function createOne(data: Partial<IComment>): Promise<IComment> {
   await comment.populate({
     path: "user",
     model: "User",
-    select: "-password -salt",
+    select: PUBLIC_USER_SELECT,
   });
   await comment.save();
-  return comment;
+  return comment as unknown as IComment;
 }

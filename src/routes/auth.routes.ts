@@ -1,12 +1,15 @@
 import { Router } from "express";
-import rateLimit from "express-rate-limit";
 import * as userController from "../controllers/user.controller";
+import {
+  createLoginLimiter,
+  createSignupLimiter,
+} from "../middleware/rateLimit";
 
-const router = Router();
+export function createAuthRouter(): Router {
+  const router = Router();
+  router.post("/login", createLoginLimiter(), userController.login);
+  router.post("/signup", createSignupLimiter(), userController.signup);
+  return router;
+}
 
-const loginLimiter = rateLimit({ windowMs: 15 * 60 * 1000, max: 10 });
-
-router.post("/login", loginLimiter, userController.login);
-router.post("/signup", userController.signup);
-
-export default router;
+export default createAuthRouter;

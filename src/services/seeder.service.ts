@@ -4,16 +4,44 @@ import * as eventRepository from "../repositories/event.repository";
 import * as userRepository from "../repositories/user.repository";
 import * as commentRepository from "../repositories/comment.repository";
 import * as ratingRepository from "../repositories/rating.repository";
+import { printLine } from "../utils/cli";
+
+interface SeedUser {
+  username: string;
+  password: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  birthdate: string;
+  address?: string;
+  country?: string;
+  language?: string;
+  preferences?: string[];
+}
+
+interface SeedEvent {
+  title: string;
+  description: string;
+  location: string;
+  start_date: string;
+  end_date: string;
+  img: string;
+  category: string;
+  createdBy: string;
+  country?: string;
+  latitude?: number;
+  longitude?: number;
+  city?: string;
+}
 
 export async function generateData() {
   for (let i = 0; i < data.categories.length; i++) {
     await categoryRepository.createOne({ name: data.categories[i] });
   }
 
-  for (let i = 0; i < data.users.length; i++) {
-    const userData = data.users[i] as (typeof data.users)[0] & {
-      preferences?: string[];
-    };
+  const users = data.users as SeedUser[];
+  for (let i = 0; i < users.length; i++) {
+    const userData = users[i];
     const newUser = await userRepository.createOne({
       username: userData.username,
       password: userData.password,
@@ -22,43 +50,51 @@ export async function generateData() {
       last_name: userData.last_name,
       birthdate: new Date(userData.birthdate),
       address: userData.address,
+      country: userData.country,
+      language: userData.language === "en" ? "en" : "es",
     });
-    console.log(`User ${newUser.username} created`);
+    printLine(`User ${newUser.username} created`);
 
     if (userData.preferences?.length) {
       const categories = await Promise.all(
         userData.preferences.map((name) => categoryRepository.findOne(name)),
       );
       const categoryIds = categories
-        .filter((c) => c !== null)
-        .map((c) => c!._id.toString());
+        .filter((category) => category !== null)
+        .map((category) => category!._id.toString());
       await userRepository.addPreferences(newUser._id, categoryIds);
-      console.log(`Preferences set for ${newUser.username}`);
+      printLine(`Preferences set for ${newUser.username}`);
     }
   }
 
-  for (let i = 0; i < data.events.length; i++) {
-    const category = await categoryRepository.findOne(data.events[i].category);
+  const events = data.events as SeedEvent[];
+  for (let i = 0; i < events.length; i++) {
+    const eventData = events[i];
+    const category = await categoryRepository.findOne(eventData.category);
     if (!category) throw new Error("Category not found");
 
     const createdBy = await userRepository.findOne({
-      username: data.events[i].createdBy,
+      username: eventData.createdBy,
     });
     if (!createdBy) throw new Error("User not found");
 
     const event = await eventRepository.createOne({
-      title: data.events[i].title,
-      description: data.events[i].description,
-      location: data.events[i].location,
-      start_date: new Date(data.events[i].start_date),
-      end_date: new Date(data.events[i].end_date),
-      img: data.events[i].img,
+      title: eventData.title,
+      description: eventData.description,
+      location: eventData.location,
+      country: eventData.country ?? "MX",
+      latitude: eventData.latitude ?? 19.0414,
+      longitude: eventData.longitude ?? -98.2063,
+      city: eventData.city,
+      start_date: new Date(eventData.start_date),
+      end_date: new Date(eventData.end_date),
+      img: eventData.img,
       category,
       private: false,
       createdBy,
     });
     await userRepository.addCreatedEvent(createdBy._id, event._id);
-    console.log(`Event ${event.title} created`);
+    printLine(`Event ${event.title} created`);
   }
 
   for (let i = 0; i < data.roles.length; i++) {
@@ -107,5 +143,5 @@ export async function generateData() {
     if (rating._id) await eventRepository.addRating(event._id, rating._id);
   }
 
-  console.log("Fake data created");
+  printLine("Fake data created");
 }

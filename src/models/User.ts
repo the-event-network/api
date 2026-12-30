@@ -1,9 +1,35 @@
 import bcrypt from "bcrypt";
-import { isEmail, isMobilePhone, isURL, isStrongPassword } from "validator";
+import { Types } from "mongoose";
+import {
+  isEmail,
+  isISO31661Alpha2,
+  isMobilePhone,
+  isURL,
+  isStrongPassword,
+} from "validator";
 import { Schema, model, Error as MongoError } from "mongoose";
 import { IUser } from "../interfaces/entities";
+import HttpError from "../interfaces/HttpError";
+import duplicateMessage from "../utils/duplicateMessage";
 
-const UserSchema = new Schema<IUser>({
+export type StoredUser = Omit<
+  IUser,
+  | "_id"
+  | "preferences"
+  | "friends"
+  | "events"
+  | "createdEvents"
+  | "validatePassword"
+  | "save"
+> & {
+  _id: Types.ObjectId;
+  preferences: Types.ObjectId[];
+  friends: Types.ObjectId[];
+  events: Types.ObjectId[];
+  createdEvents: Types.ObjectId[];
+};
+
+const UserSchema = new Schema<StoredUser>({
   username: {
     type: String,
     required: [true, "Username required"],
@@ -12,6 +38,7 @@ const UserSchema = new Schema<IUser>({
   password: {
     type: String,
     required: [true, "Password required"],
+    select: false,
     validate: [
       (str: string) =>
         isStrongPassword(str, {
@@ -27,6 +54,7 @@ const UserSchema = new Schema<IUser>({
   },
   salt: {
     type: String,
+    select: false,
   },
   first_name: {
     type: String,
@@ -38,6 +66,8 @@ const UserSchema = new Schema<IUser>({
     type: String,
     required: [true, "Email required"],
     unique: true,
+    lowercase: true,
+    trim: true,
     validate: [isEmail, "Invalid email"],
   },
   birthdate: {
@@ -47,6 +77,8 @@ const UserSchema = new Schema<IUser>({
     type: String,
     unique: true,
     sparse: true,
+    set: (value: string) =>
+      typeof value === "string" ? value.replace(/\D/g, "") : value,
     validate: [isMobilePhone, "Invalid phone number"],
   },
   profile_img: {
@@ -55,6 +87,20 @@ const UserSchema = new Schema<IUser>({
   },
   rating: { type: Number },
   address: { type: String },
+  country: {
+    type: String,
+    uppercase: true,
+    validate: {
+      validator: (value: string) => isISO31661Alpha2(value),
+      message: "Invalid country code",
+    },
+  },
+  language: {
+    type: String,
+    enum: { values: ["en", "es"], message: "Invalid language" },
+    default: "en",
+  },
+  disabled: { type: Boolean, default: false },
   preferences: [{ type: Schema.Types.ObjectId, ref: "Category" }],
   new_user: { type: Boolean, default: true },
   friends: [
@@ -85,31 +131,21 @@ UserSchema.methods.validatePassword = async function (password: string) {
   return bcrypt.compare(password, this.password);
 };
 
-UserSchema.pre("save", function (next) {
-  if (!this.isModified("password")) {
-    return next();
-  }
+UserSchema.pre("save", async function () {
+  if (!this.isModified("password")) return;
   const salt = bcrypt.genSaltSync(8);
   this.salt = salt;
-  return bcrypt.hash(this.password, this.salt).then((hash) => {
-    this.password = hash;
-  });
+  this.password = await bcrypt.hash(this.password, this.salt);
 });
 
-UserSchema.post<IUser>(
+UserSchema.post<StoredUser>(
   "save",
-  function (error: Error, _: IUser, next: (err?: MongoError) => void) {
+  function (error: Error, _doc: StoredUser, next: (err?: MongoError) => void) {
     if (error.name !== "MongoServerError") return next(error);
-
-    const field = Object.keys((error as any).keyValue)[0];
-    const messages: { [key: string]: string } = {
-      email: "Email already in use",
-      phone: "Phone number already in use",
-      username: "Username already in use",
-    };
-    const message = messages[field] || "An error occurred";
-    return next(new Error(message));
+    return next(
+      new HttpError(400, duplicateMessage(error)) as unknown as MongoError,
+    );
   },
 );
 
-export default model<IUser>("User", UserSchema);
+export default model<StoredUser>("User", UserSchema);

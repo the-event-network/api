@@ -1,12 +1,21 @@
 import { Request, Response } from "express";
 import handleError from "../utils/handleError";
-import { UserOptions, CategoryOptions } from "../interfaces/options";
+import {
+  UserOptions,
+  CategoryOptions,
+  EventOptions,
+} from "../interfaces/options";
 import * as eventService from "../services/event.service";
 import * as userService from "../services/user.service";
+import { resolveGeoContext } from "../services/geo.service";
 
 export async function getEvents(req: Request, res: Response) {
   try {
-    const events = await eventService.getEvents(req.query);
+    const geo = resolveGeoContext(req);
+    const events = await eventService.getEvents(
+      req.query as unknown as EventOptions,
+      geo,
+    );
     res.status(200).send(events);
   } catch (err) {
     return handleError(res, err);
@@ -81,16 +90,24 @@ export async function getUserEvents(req: Request, res: Response) {
 
 export async function getRecommendedEvents(req: Request, res: Response) {
   try {
-    const events = await eventService.getEventsByUserPreferences(req.user._id);
+    const geo = resolveGeoContext(req);
+    const events = await eventService.getEventsByUserPreferences(
+      req.user._id,
+      geo,
+    );
     res.status(200).send(events);
-  } catch (error) {
-    res.status(400).send(error);
+  } catch (err) {
+    return handleError(res, err);
   }
 }
 
 export async function getEventsByQuery(req: Request, res: Response) {
   try {
-    const events = await eventService.getEventsByQuery(req.query);
+    const geo = resolveGeoContext(req);
+    const events = await eventService.getEventsByQuery(
+      req.query as unknown as EventOptions,
+      geo,
+    );
     res.status(200).send(events);
   } catch (err) {
     return handleError(res, err);
@@ -159,7 +176,7 @@ export async function updateEventData(req: Request, res: Response) {
 export async function rateEvent(req: Request, res: Response) {
   try {
     await eventService.rateEvent(req.user, req.params.id, +req.body.rating);
-    return res.status(200).send({ message: "Se calificó el evento" });
+    return res.status(200).send({ message: "Event rated successfully" });
   } catch (err) {
     return handleError(res, err);
   }
