@@ -165,6 +165,57 @@ describe("seed:curated", () => {
     );
   });
 
+  it("seeds US curated events with linked organizer, attendees, comments and ratings", async () => {
+    const usEvents = curatedEvents.filter((event) => event.country === "US");
+    expect(usEvents.length).toBeGreaterThanOrEqual(6);
+
+    const { result } = await applyCurated();
+    expect(result.events.created).toBe(curatedEvents.length);
+
+    const target = usEvents[0];
+    const event = await Event.findOne({ title: target.title });
+    expect(event).not.toBeNull();
+    if (!event) return;
+
+    expect(event.country).toBe("US");
+    expect(event.city).toBe(target.city);
+    expect(event.users).toHaveLength(target.attendees.length);
+
+    const organizer = await User.findOne({ username: target.createdBy });
+    expect(organizer?.country).toBe("US");
+    expect(organizer?.language).toBe("en");
+    expect(String(event.createdBy)).toBe(String(organizer?._id));
+
+    const attendees = await User.find({
+      username: { $in: target.attendees },
+    });
+    expect(attendees).toHaveLength(target.attendees.length);
+    for (const attendee of attendees) {
+      expect(event.users.map(String)).toContain(String(attendee._id));
+      expect(attendee.events.map(String)).toContain(String(event._id));
+    }
+
+    const comments = await Comment.find({ event: event._id });
+    expect(comments).toHaveLength(target.comments.length);
+    for (const comment of comments) {
+      const author = await User.findById(comment.user);
+      expect(target.comments.map((entry) => entry.username)).toContain(
+        author?.username,
+      );
+      expect(target.attendees).toContain(author?.username);
+    }
+
+    const ratings = await Rating.find({ event: event._id });
+    expect(ratings).toHaveLength(target.ratings.length);
+    for (const rating of ratings) {
+      const rater = await User.findById(rating.ratedBy);
+      expect(target.ratings.map((entry) => entry.username)).toContain(
+        rater?.username,
+      );
+      expect(String(rating.ratedUser)).toBe(String(organizer?._id));
+    }
+  });
+
   it("is idempotent on a second apply and keeps curated users disabled", async () => {
     await applyCurated();
     const totalsAfterFirst = {
