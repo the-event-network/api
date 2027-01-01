@@ -80,6 +80,14 @@ const DATE_FLOOR = new Date("2026-09-01T00:00:00.000Z");
 const DATE_CEILING = new Date("2026-12-20T23:59:59.000Z");
 const NEW_YEAR = new Date("2027-01-01T00:00:00.000Z");
 
+const VOSEO_PATTERN =
+  /\b(traé|llevá|seguís|tenés|podés|sabés|querés|hacé|decí|salí|poné|tené|vení|andá|mirá|fijate|probá|anotate|sumate|avisá|tomá|usá|dejá|empezá|terminá|comprá|reservá|escribí|elegí|pedí|disfrutá|guardá|sacá|subí|volvé|quedate|llevate|acordate|el año que viene)/i;
+const VOS_PATTERN = /\bvos\b/i;
+
+function personCity(address: string): string {
+  return address.split(",").pop()?.trim() ?? "";
+}
+
 function eventIdentity(entry: {
   title: string;
   start_date: string;
@@ -138,6 +146,9 @@ describe("curated seed dataset quality", () => {
 
     const identities = new Set<string>();
     const usernames = new Set(curatedPeople.map((person) => person.username));
+    const peopleByUsername = new Map(
+      curatedPeople.map((person) => [person.username, person]),
+    );
     const arCities = new Set<string>();
     const mxCities = new Set<string>();
     let argentinaEvents = 0;
@@ -181,8 +192,13 @@ describe("curated seed dataset quality", () => {
       expect(event.img.toLowerCase()).not.toContain("pixabay");
 
       expect(usernames.has(event.createdBy)).toBe(true);
+      const organizer = peopleByUsername.get(event.createdBy);
+      expect(organizer?.country).toBe(event.country);
+      expect(personCity(organizer?.address ?? "")).toBe(event.city);
+
       expect(event.attendees.length).toBeGreaterThanOrEqual(3);
       expect(new Set(event.attendees).size).toBe(event.attendees.length);
+      const attendeeSet = new Set(event.attendees);
       for (const attendee of event.attendees) {
         expect(usernames.has(attendee)).toBe(true);
       }
@@ -191,6 +207,7 @@ describe("curated seed dataset quality", () => {
       const commenters = new Set<string>();
       for (const comment of event.comments) {
         expect(usernames.has(comment.username)).toBe(true);
+        expect(attendeeSet.has(comment.username)).toBe(true);
         expect(commenters.has(comment.username)).toBe(false);
         commenters.add(comment.username);
         expect(comment.text.trim().length).toBeGreaterThan(10);
@@ -200,11 +217,24 @@ describe("curated seed dataset quality", () => {
       const raters = new Set<string>();
       for (const rating of event.ratings) {
         expect(usernames.has(rating.username)).toBe(true);
+        expect(attendeeSet.has(rating.username)).toBe(true);
         expect(raters.has(rating.username)).toBe(false);
         raters.add(rating.username);
         expect(Number.isInteger(rating.rating)).toBe(true);
         expect(rating.rating).toBeGreaterThanOrEqual(1);
         expect(rating.rating).toBeLessThanOrEqual(5);
+      }
+
+      if (event.country === "MX") {
+        const mexicanCopy = [
+          event.title,
+          event.description,
+          ...event.comments.map((comment) => comment.text),
+        ];
+        for (const text of mexicanCopy) {
+          expect(text).not.toMatch(VOSEO_PATTERN);
+          expect(text).not.toMatch(VOS_PATTERN);
+        }
       }
 
       if (event.link_to_pay !== undefined) {
