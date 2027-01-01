@@ -306,6 +306,9 @@ describe("curated seed dataset quality", () => {
         expect(categories).toContain(preference);
       }
       expect(Number.isNaN(new Date(person.birthdate).getTime())).toBe(false);
+      if (person.country === "US") {
+        expect(person.profile_img).toBeDefined();
+      }
       if (person.profile_img) {
         expect(isURL(person.profile_img)).toBe(true);
         expect(person.profile_img.toLowerCase()).not.toContain("pixabay");
