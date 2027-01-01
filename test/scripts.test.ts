@@ -1,5 +1,8 @@
 import bcrypt from "bcrypt";
 import { Types } from "mongoose";
+import request from "supertest";
+import { createApp } from "../src/app";
+import { generateToken } from "../src/config/tokens";
 import seedData from "../src/seeder/data.json";
 import { assertSeedAllowed } from "../src/seeder/guard";
 import { disableSeedUsers } from "../src/scripts/disable-seed-users";
@@ -12,6 +15,7 @@ import HttpError from "../src/interfaces/HttpError";
 import { Category, Event, User } from "../src/models";
 import { clearTestDb, closeTestDb, connectTestDb } from "./helpers/db";
 import {
+  bearer,
   createCategory,
   createTestEvent,
   createUser,
@@ -39,23 +43,37 @@ describe("ops scripts and seeder guards", () => {
     geocodeMock.mockReset();
   });
 
-  it("refuses destructive seeding in production without explicit flag", () => {
-    expect(() => assertSeedAllowed({ NODE_ENV: "production" })).toThrow(
+  it("refuses destructive seeding without ALLOW_DESTRUCTIVE_SEED=1 and --confirm-drop", () => {
+    expect(() =>
+      assertSeedAllowed({ env: { ALLOW_DESTRUCTIVE_SEED: "1" } }),
+    ).toThrow("--confirm-drop");
+    expect(() =>
+      assertSeedAllowed({ env: { ALLOW_DESTRUCTIVE_SEED: "1" } }),
+    ).toThrow("ALLOW_DESTRUCTIVE_SEED=1");
+    expect(() => assertSeedAllowed({ env: {}, confirmDrop: true })).toThrow(
       "ALLOW_DESTRUCTIVE_SEED=1",
     );
     expect(() =>
       assertSeedAllowed({
-        NODE_ENV: "production",
-        ALLOW_DESTRUCTIVE_SEED: "0",
+        env: { NODE_ENV: "production", ALLOW_DESTRUCTIVE_SEED: "0" },
+        confirmDrop: true,
       }),
     ).toThrow();
     expect(() =>
+      assertSeedAllowed({ env: { NODE_ENV: "production" } }),
+    ).toThrow();
+    expect(() =>
       assertSeedAllowed({
-        NODE_ENV: "production",
-        ALLOW_DESTRUCTIVE_SEED: "1",
+        env: { ALLOW_DESTRUCTIVE_SEED: "1" },
+        confirmDrop: true,
       }),
     ).not.toThrow();
-    expect(() => assertSeedAllowed({ NODE_ENV: "development" })).not.toThrow();
+    expect(() =>
+      assertSeedAllowed({
+        env: { NODE_ENV: "development", ALLOW_DESTRUCTIVE_SEED: "1" },
+        confirmDrop: true,
+      }),
+    ).not.toThrow();
   });
 
   it("ships seed data with geo and user locale fields", () => {
@@ -130,6 +148,43 @@ describe("ops scripts and seeder guards", () => {
 
     const secondRun = await disableSeedUsers({ dryRun: false });
     expect(secondRun).toEqual({ matched: 2, updated: 0, dryRun: false });
+  });
+
+  it("rejects old tokens and logins of seed users disabled by disableSeedUsers", async () => {
+    const seedUser = await User.create({
+      username: "johndoe",
+      email: "johndoe@example.com",
+      password: "Jd-123456",
+      country: "MX",
+      language: "es",
+    });
+    const token = generateToken({
+      _id: String(seedUser._id),
+      username: seedUser.username,
+      country: "MX",
+    });
+    const app = createApp();
+
+    const before = await request(app).get("/api/users/me").set(bearer(token));
+    expect(before.status).toBe(200);
+
+    const disabled = await disableSeedUsers({ dryRun: false });
+    expect(disabled).toEqual({ matched: 1, updated: 1, dryRun: false });
+
+    const me = await request(app).get("/api/users/me").set(bearer(token));
+    expect(me.status).toBe(401);
+    expect(me.body).toEqual({ message: "Unauthorized" });
+
+    const login = await request(app)
+      .post("/api/auth/login")
+      .send({ username: "johndoe", password: "Jd-123456" });
+    expect(login.status).toBe(401);
+
+    const geo = await request(app).get("/api/geo").set(bearer(token));
+    expect(geo.status).toBe(200);
+    expect(geo.body.source).toBe("none");
+    expect(geo.body.country).toBeNull();
+    expect(JSON.stringify(geo.body)).not.toContain(String(seedUser._id));
   });
 
   it("backfills legacy events with migrate:geo dry-run and apply", async () => {

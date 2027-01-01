@@ -1,5 +1,6 @@
 import "../config/loadEnv";
 import mongoose from "mongoose";
+import { assertEnvironmentTarget } from "../config/envGuard";
 import { generateData } from "../services/seeder.service";
 import { assertSeedAllowed } from "./guard";
 import { printError, printLine } from "../utils/cli";
@@ -9,7 +10,8 @@ const MONGODB_URI =
 
 const dropAndSeed = async () => {
   try {
-    assertSeedAllowed();
+    assertSeedAllowed({ confirmDrop: process.argv.includes("--confirm-drop") });
+    assertEnvironmentTarget();
     await mongoose.connect(MONGODB_URI, { autoIndex: true });
 
     const db = mongoose.connection.db;

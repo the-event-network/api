@@ -1,6 +1,11 @@
 import multer from "multer";
 
-const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const ALLOWED_MIME_TYPES = [
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+  "image/gif",
+];
 const MAX_SIZE = 5 * 1024 * 1024;
 
 const upload = multer({
@@ -10,7 +15,11 @@ const upload = multer({
     if (ALLOWED_MIME_TYPES.includes(file.mimetype)) {
       cb(null, true);
     } else {
-      cb(new Error("Invalid file type. Only JPEG, PNG, WebP and GIF are allowed."));
+      cb(
+        new Error(
+          "Invalid file type. Only JPEG, PNG, WebP and GIF are allowed.",
+        ),
+      );
     }
   },
 });
