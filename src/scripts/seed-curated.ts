@@ -2,6 +2,7 @@ import "../config/loadEnv";
 import crypto from "node:crypto";
 import { Types } from "mongoose";
 import { delPattern } from "../cache";
+import { disconnectCache, ensureCacheConnected } from "../cache/connection";
 import {
   assertEnvironmentTarget,
   databaseNameFromUri,
@@ -468,13 +469,21 @@ function printCacheHint(): void {
   );
 }
 
+function printCacheFailure(): void {
+  printError(
+    "cache invalidation failed: Redis unavailable or rejected the events:* scan/delete",
+  );
+  printCacheHint();
+}
+
 async function invalidateEventCache(): Promise<boolean> {
+  if (!(await ensureCacheConnected())) {
+    printCacheFailure();
+    return false;
+  }
   const cleared = await delPattern("events:*");
   if (!cleared) {
-    printError(
-      "cache invalidation failed: Redis unavailable or rejected the events:* scan/delete",
-    );
-    printCacheHint();
+    printCacheFailure();
     return false;
   }
   printLine("cache invalidated pattern=events:*");
@@ -564,20 +573,22 @@ export async function seedCurated(
   });
 }
 
-async function main(): Promise<void> {
-  const unknown = unknownSeedFlags(process.argv);
+export async function main(argv: string[] = process.argv): Promise<void> {
+  const unknown = unknownSeedFlags(argv);
   if (unknown.length > 0) {
     printError(`warning: ignoring unknown flags: ${unknown.join(", ")}`);
   }
   try {
     await seedCurated({
-      apply: hasFlag("--apply"),
-      dryRun: hasFlag("--dry-run"),
-      uri: readOption("--uri"),
+      apply: hasFlag("--apply", argv),
+      dryRun: hasFlag("--dry-run", argv),
+      uri: readOption("--uri", argv),
     });
   } catch (err) {
     printError(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;
+  } finally {
+    await disconnectCache();
   }
 }
 

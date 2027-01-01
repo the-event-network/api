@@ -2,10 +2,13 @@ import request from "supertest";
 import { Types } from "mongoose";
 import { createApp } from "../src/app";
 import { delPattern, getOrSet } from "../src/cache";
+import redisClient from "../src/cache/client";
+import { disconnectCache, ensureCacheConnected } from "../src/cache/connection";
 import { generateToken } from "../src/config/tokens";
 import { Category, Comment, Event, Rating, User } from "../src/models";
 import { curatedEvents, curatedPeople } from "../src/seeder/curated";
 import {
+  main as seedCuratedMain,
   seedCurated,
   SeedCuratedResult,
   unknownSeedFlags,
@@ -56,6 +59,10 @@ describe("seed:curated", () => {
 
   beforeEach(async () => {
     await clearTestDb();
+  });
+
+  afterEach(() => {
+    redisClient.status = "ready";
   });
 
   it("applies the curated dataset with consistent documents and references", async () => {
@@ -504,5 +511,198 @@ describe("seed:curated", () => {
     }
     expect(out.text()).toContain("target db=eventnetwork");
     expect(await User.countDocuments()).toBe(0);
+  });
+
+  it("connects the cache client before scanning events:* on apply", async () => {
+    redisClient.status = "wait";
+    const calls: string[] = [];
+    const connectSpy = jest
+      .spyOn(FakeRedis.prototype, "connect")
+      .mockImplementation(async () => {
+        calls.push("connect");
+        redisClient.status = "ready";
+      });
+    const scanSpy = jest
+      .spyOn(FakeRedis.prototype, "scan")
+      .mockImplementation(async () => {
+        calls.push("scan");
+        return ["0", []];
+      });
+
+    const { result } = await applyCurated();
+
+    expect(result.cacheInvalidated).toBe(true);
+    expect(connectSpy).toHaveBeenCalledTimes(1);
+    expect(scanSpy).toHaveBeenCalled();
+    expect(calls.indexOf("connect")).toBeGreaterThanOrEqual(0);
+    expect(calls.indexOf("scan")).toBeGreaterThan(calls.indexOf("connect"));
+  });
+
+  it("does not reconnect when the cache client is already ready", async () => {
+    redisClient.status = "ready";
+    const connectSpy = jest.spyOn(FakeRedis.prototype, "connect");
+    const scanSpy = jest.spyOn(FakeRedis.prototype, "scan");
+
+    const { result } = await applyCurated();
+
+    expect(result.cacheInvalidated).toBe(true);
+    expect(connectSpy).not.toHaveBeenCalled();
+    expect(scanSpy).toHaveBeenCalled();
+  });
+
+  it("awaits an in-flight connection instead of starting a parallel one", async () => {
+    redisClient.status = "connecting";
+    const connectSpy = jest.spyOn(FakeRedis.prototype, "connect");
+    const pending = ensureCacheConnected();
+    setImmediate(() => {
+      redisClient.status = "ready";
+      redisClient.emit("ready");
+    });
+
+    await expect(pending).resolves.toBe(true);
+    expect(connectSpy).not.toHaveBeenCalled();
+  });
+
+  it("treats a reconnecting cache client as not ready", async () => {
+    redisClient.status = "reconnecting";
+    const connectSpy = jest.spyOn(FakeRedis.prototype, "connect");
+    const scanSpy = jest.spyOn(FakeRedis.prototype, "scan");
+    const out = captureStdout();
+    const err = captureStderr();
+    let result: SeedCuratedResult;
+    try {
+      result = await seedCurated({ apply: true });
+    } finally {
+      out.restore();
+      err.restore();
+    }
+
+    expect(result.cacheInvalidated).toBe(false);
+    expect(connectSpy).not.toHaveBeenCalled();
+    expect(scanSpy).not.toHaveBeenCalled();
+    expect(err.text()).toContain("cache invalidation failed");
+    expect(err.text()).toContain("events:* cache may still be stale");
+    expect(err.text()).toContain("redis-cli");
+  });
+
+  it("reports counts and the hint without throwing when the cache connect fails", async () => {
+    redisClient.status = "wait";
+    const connectSpy = jest
+      .spyOn(FakeRedis.prototype, "connect")
+      .mockRejectedValue(new Error("redis down"));
+    const scanSpy = jest.spyOn(FakeRedis.prototype, "scan");
+    const out = captureStdout();
+    const err = captureStderr();
+    let result: SeedCuratedResult;
+    try {
+      result = await seedCurated({ apply: true });
+    } finally {
+      out.restore();
+      err.restore();
+    }
+
+    expect(connectSpy).toHaveBeenCalledTimes(1);
+    expect(scanSpy).not.toHaveBeenCalled();
+    expect(result.cacheInvalidated).toBe(false);
+    expect(result.users.created).toBe(curatedPeople.length);
+    expect(result.events.created).toBe(curatedEvents.length);
+    expect(result.totals).toEqual({
+      users: curatedPeople.length,
+      events: curatedEvents.length,
+      comments: totalComments(),
+      ratings: totalRatings(),
+    });
+    expect(out.text()).toContain(
+      `totals users=${curatedPeople.length} events=${curatedEvents.length}`,
+    );
+    expect(out.text()).not.toContain("cache invalidated pattern=events:*");
+    expect(err.text()).toContain(
+      "cache invalidation failed: Redis unavailable or rejected the events:* scan/delete",
+    );
+    expect(err.text()).toContain("events:* cache may still be stale");
+    expect(err.text()).toContain("redis-cli");
+    expect(await Event.countDocuments()).toBe(curatedEvents.length);
+  });
+
+  it("disconnects the cache client idempotently without throwing", async () => {
+    const disconnectSpy = jest.spyOn(FakeRedis.prototype, "disconnect");
+
+    redisClient.status = "wait";
+    await disconnectCache();
+    expect(disconnectSpy).not.toHaveBeenCalled();
+
+    redisClient.status = "end";
+    await disconnectCache();
+    expect(disconnectSpy).not.toHaveBeenCalled();
+
+    redisClient.status = "connecting";
+    await disconnectCache();
+    expect(disconnectSpy).toHaveBeenCalledTimes(1);
+    expect(redisClient.status).toBe("end");
+  });
+
+  it("disconnects the cache client after CLI --apply finishes", async () => {
+    redisClient.status = "wait";
+    const out = captureStdout();
+    try {
+      await seedCuratedMain(["node", "seed-curated", "--apply"]);
+    } finally {
+      out.restore();
+    }
+
+    expect(redisClient.status).toBe("end");
+    expect(out.text()).toContain("seed:curated dryRun=false");
+    expect(out.text()).toContain("cache invalidated pattern=events:*");
+    expect(out.text()).toContain(
+      `totals users=${curatedPeople.length} events=${curatedEvents.length}`,
+    );
+  });
+
+  it("never connects or disconnects the cache client for CLI --dry-run", async () => {
+    redisClient.status = "wait";
+    const connectSpy = jest.spyOn(FakeRedis.prototype, "connect");
+    const disconnectSpy = jest.spyOn(FakeRedis.prototype, "disconnect");
+    const out = captureStdout();
+    try {
+      await seedCuratedMain(["node", "seed-curated", "--dry-run"]);
+    } finally {
+      out.restore();
+    }
+
+    expect(connectSpy).not.toHaveBeenCalled();
+    expect(disconnectSpy).not.toHaveBeenCalled();
+    expect(redisClient.status).toBe("wait");
+    expect(out.text()).toContain("dry-run: no changes written");
+  });
+
+  it("exits with code 1 on a CLI seed error without touching the cache client", async () => {
+    redisClient.status = "wait";
+    const connectSpy = jest.spyOn(FakeRedis.prototype, "connect");
+    const disconnectSpy = jest.spyOn(FakeRedis.prototype, "disconnect");
+    const previousEnv = process.env.NODE_ENV;
+    const previousExitCode = process.exitCode;
+    process.env.NODE_ENV = "staging";
+    const out = captureStdout();
+    const err = captureStderr();
+    try {
+      await seedCuratedMain([
+        "node",
+        "seed-curated",
+        "--apply",
+        "--uri",
+        "mongodb://127.0.0.1:1/eventnetwork",
+      ]);
+      expect(process.exitCode).toBe(1);
+    } finally {
+      out.restore();
+      err.restore();
+      process.env.NODE_ENV = previousEnv;
+      process.exitCode = previousExitCode;
+    }
+
+    expect(connectSpy).not.toHaveBeenCalled();
+    expect(disconnectSpy).not.toHaveBeenCalled();
+    expect(redisClient.status).toBe("wait");
+    expect(err.text()).toContain("requires a database name ending in _staging");
   });
 });

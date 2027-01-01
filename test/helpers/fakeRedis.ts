@@ -1,3 +1,5 @@
+import { EventEmitter } from "node:events";
+
 const store = new Map<string, string>();
 
 function patternToRegExp(pattern: string): RegExp {
@@ -16,23 +18,22 @@ export function fakeRedisKeys(): string[] {
   return Array.from(store.keys());
 }
 
-export class FakeRedis {
+export class FakeRedis extends EventEmitter {
   status = "ready";
-
-  on(_event: string, _listener: (...args: unknown[]) => void): this {
-    return this;
-  }
 
   async connect(): Promise<void> {
     this.status = "ready";
+    this.emit("ready");
   }
 
   async disconnect(): Promise<void> {
     this.status = "end";
+    this.emit("end");
   }
 
   async quit(): Promise<"OK"> {
     this.status = "end";
+    this.emit("end");
     return "OK";
   }
 
