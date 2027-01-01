@@ -1,14 +1,15 @@
 import "../config/loadEnv";
 import { Types } from "mongoose";
-import seedData from "../seeder/data.json";
 import { assertEnvironmentTarget } from "../config/envGuard";
 import { Comment, Event, Rating, User } from "../models";
+import { seedUsers } from "../seeder/seedUsers";
 import { printError, printLine } from "../utils/cli";
 import { hasFlag, readOption } from "./cliArgs";
 import { DEFAULT_MONGODB_URI, withMongoConnection } from "./mongoConnection";
 
 export interface PurgeFakeOptions {
   apply?: boolean;
+  dryRun?: boolean;
   uri?: string;
 }
 
@@ -27,15 +28,6 @@ export interface PurgeFakeResult {
   ratings: number;
   attendanceLinks: number;
   remaining?: RemainingCounts;
-}
-
-interface SeedUserRecord {
-  username: string;
-  email: string;
-}
-
-function seedUsers(): SeedUserRecord[] {
-  return seedData.users as SeedUserRecord[];
 }
 
 function seedUserFilter(): Record<string, unknown> {
@@ -73,7 +65,14 @@ async function countAttendanceLinks(
 export async function purgeFakeData(
   options: PurgeFakeOptions = {},
 ): Promise<PurgeFakeResult> {
-  const dryRun = !(options.apply ?? false);
+  const dryRunRequested = options.dryRun ?? false;
+  const applyRequested = options.apply ?? false;
+  if (applyRequested && dryRunRequested) {
+    printError(
+      "warning: --dry-run overrides --apply; no changes will be written",
+    );
+  }
+  const dryRun = dryRunRequested || !applyRequested;
   const uri = options.uri ?? process.env.MONGODB_URI ?? DEFAULT_MONGODB_URI;
   const env: NodeJS.ProcessEnv = { ...process.env, MONGODB_URI: uri };
   assertEnvironmentTarget(env);
@@ -83,13 +82,20 @@ export async function purgeFakeData(
     env.ALLOW_PURGE_FAKE !== "1"
   ) {
     throw new Error(
-      "Refusing to purge in production without ALLOW_PURGE_FAKE=1",
+      "Refusing to purge in production without ALLOW_PURGE_FAKE=1 (set the variable to exactly 1)",
     );
   }
 
   return withMongoConnection(uri, async () => {
-    const seedUserDocs = await User.find(seedUserFilter()).select("_id");
+    const seedUserDocs =
+      await User.find(seedUserFilter()).select("_id username email");
     const seedUserIds = seedUserDocs.map((user) => user._id);
+
+    for (const user of [...seedUserDocs].sort((a, b) =>
+      a.username.localeCompare(b.username),
+    )) {
+      printLine(`seed user username=${user.username} email=${user.email}`);
+    }
 
     const seedEventDocs = await Event.find({
       createdBy: { $in: seedUserIds },
@@ -128,7 +134,12 @@ export async function purgeFakeData(
       `purge dryRun=${result.dryRun} users=${result.users} events=${result.events} comments=${result.comments} ratings=${result.ratings} attendanceLinks=${result.attendanceLinks}`,
     );
 
-    if (dryRun) return result;
+    if (dryRun) {
+      printLine(
+        "dry-run: no changes written; re-run with --apply to delete (ALLOW_PURGE_FAKE=1 in production)",
+      );
+      return result;
+    }
 
     await User.deleteMany({ _id: { $in: seedUserIds } });
     await Event.deleteMany({ _id: { $in: seedEventIds } });
@@ -173,9 +184,12 @@ export async function purgeFakeData(
 }
 
 async function main(): Promise<void> {
-  const apply = hasFlag("--apply") && !hasFlag("--dry-run");
   try {
-    await purgeFakeData({ apply, uri: readOption("--uri") });
+    await purgeFakeData({
+      apply: hasFlag("--apply"),
+      dryRun: hasFlag("--dry-run"),
+      uri: readOption("--uri"),
+    });
   } catch (err) {
     printError(err instanceof Error ? err.message : String(err));
     process.exitCode = 1;

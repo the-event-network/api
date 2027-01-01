@@ -38,7 +38,7 @@ export async function restoreDatabase(
   assertEnvironmentTarget(env);
   if (env.NODE_ENV === "production" && env.ALLOW_RESTORE !== "1") {
     throw new Error(
-      "Refusing to restore in production without ALLOW_RESTORE=1",
+      "Refusing to restore in production without ALLOW_RESTORE=1 (set the variable to exactly 1)",
     );
   }
   const drop = options.drop ?? false;
@@ -87,8 +87,8 @@ export async function restoreDatabase(
 }
 
 async function main(): Promise<void> {
-  const file = readOption("--file");
   try {
+    const file = readOption("--file");
     if (!file) throw new Error("Missing --file <path>");
     await restoreDatabase({
       file,

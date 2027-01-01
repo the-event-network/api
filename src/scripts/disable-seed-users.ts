@@ -1,8 +1,8 @@
 import "../config/loadEnv";
 import crypto from "node:crypto";
 import bcrypt from "bcrypt";
-import seedData from "../seeder/data.json";
 import { User } from "../models";
+import { seedUsers } from "../seeder/seedUsers";
 import { printError, printLine } from "../utils/cli";
 import { DEFAULT_MONGODB_URI, withMongoConnection } from "./mongoConnection";
 
@@ -17,17 +17,12 @@ export interface DisableSeedResult {
   dryRun: boolean;
 }
 
-interface SeedUserRecord {
-  username: string;
-  email: string;
-}
-
 function seedUsernames(): string[] {
-  return (seedData.users as SeedUserRecord[]).map((user) => user.username);
+  return seedUsers().map((user) => user.username);
 }
 
 function seedEmails(): string[] {
-  return (seedData.users as SeedUserRecord[]).map((user) => user.email);
+  return seedUsers().map((user) => user.email);
 }
 
 export async function disableSeedUsers(

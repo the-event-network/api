@@ -2,9 +2,10 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 import zlib from "node:zlib";
-import { Types } from "mongoose";
-import { backupDatabase } from "../src/scripts/db-backup";
+import mongoose, { Types } from "mongoose";
+import { backupDatabase, BackupResult } from "../src/scripts/db-backup";
 import { restoreDatabase } from "../src/scripts/db-restore";
+import { serializeBackupFile } from "../src/scripts/backupFormat";
 import { Category, Event, User } from "../src/models";
 import { clearTestDb, closeTestDb, connectTestDb } from "./helpers/db";
 import {
@@ -12,14 +13,28 @@ import {
   createTestEvent,
   createUser,
 } from "./helpers/factories";
+import { captureStdout } from "./helpers/stdout";
+
+const tempDirs: string[] = [];
 
 function makeTempDir(): string {
-  return fs.mkdtempSync(path.join(os.tmpdir(), "api-backup-test-"));
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "api-backup-test-"));
+  tempDirs.push(dir);
+  return dir;
 }
 
 function readBackupJson(file: string): unknown {
   const raw = zlib.gunzipSync(fs.readFileSync(file));
   return JSON.parse(raw.toString("utf8")) as unknown;
+}
+
+function normalizedCollection(docs: unknown[]): string {
+  const sorted = [...docs].sort((a, b) => {
+    const idA = String((a as { _id?: unknown })._id ?? "");
+    const idB = String((b as { _id?: unknown })._id ?? "");
+    return idA.localeCompare(idB);
+  });
+  return mongoose.mongo.BSON.EJSON.stringify(sorted, { relaxed: true });
 }
 
 describe("db:backup and db:restore", () => {
@@ -29,6 +44,9 @@ describe("db:backup and db:restore", () => {
 
   afterAll(async () => {
     await closeTestDb();
+    for (const dir of tempDirs) {
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 
   beforeEach(async () => {
@@ -48,19 +66,13 @@ describe("db:backup and db:restore", () => {
     });
     const outDir = makeTempDir();
     const now = new Date("2027-01-02T03:04:05.000Z");
-    const lines: string[] = [];
-    const writeSpy = jest
-      .spyOn(process.stdout, "write")
-      .mockImplementation((chunk: string | Uint8Array) => {
-        lines.push(String(chunk));
-        return true;
-      });
+    const captured = captureStdout();
 
-    let result;
+    let result: BackupResult;
     try {
       result = await backupDatabase({ outDir, now });
     } finally {
-      writeSpy.mockRestore();
+      captured.restore();
     }
 
     expect(result.database).toBeTruthy();
@@ -71,7 +83,7 @@ describe("db:backup and db:restore", () => {
     expect(result.collections).toBeGreaterThanOrEqual(3);
     expect(result.documents).toBeGreaterThanOrEqual(3);
 
-    const output = lines.join("");
+    const output = captured.text();
     expect(output).toContain("collection=users documents=1");
     expect(output).toContain("collection=events documents=1");
     expect(output).toContain("collection=categories documents=1");
@@ -106,8 +118,21 @@ describe("db:backup and db:restore", () => {
     });
   });
 
+  it("does not overwrite a backup taken in the same UTC second", async () => {
+    const outDir = makeTempDir();
+    const now = new Date("2027-01-03T00:00:00.000Z");
+    const first = await backupDatabase({ outDir, now });
+    const second = await backupDatabase({ outDir, now });
+
+    expect(second.file).not.toBe(first.file);
+    expect(second.file).toMatch(/-1\.json\.gz$/);
+    expect(fs.existsSync(first.file)).toBe(true);
+    expect(fs.existsSync(second.file)).toBe(true);
+  });
+
   it("round-trips backup to restore into an empty database", async () => {
     const owner = await createUser({ country: "MX" });
+    const attendee = await createUser({ country: "MX" });
     const category = await createCategory("Music");
     const start = new Date("2030-05-05T08:30:00.000Z");
     const event = await createTestEvent({
@@ -116,9 +141,34 @@ describe("db:backup and db:restore", () => {
       start_date: start,
       end_date: new Date("2030-05-05T10:30:00.000Z"),
       title: "Roundtrip Event",
+      users: [String(attendee.user._id)],
     });
-    const outDir = makeTempDir();
+    const commentId = new Types.ObjectId();
+    const ratingId = new Types.ObjectId();
+    await Event.updateOne(
+      { _id: new Types.ObjectId(String(event._id)) },
+      {
+        $set: {
+          comments: [commentId],
+          ratings: [ratingId],
+          users: [
+            new Types.ObjectId(String(owner.user._id)),
+            new Types.ObjectId(String(attendee.user._id)),
+          ],
+        },
+      },
+    );
+    await User.updateOne(
+      { _id: new Types.ObjectId(String(owner.user._id)) },
+      {
+        $set: {
+          friends: [new Types.ObjectId(String(attendee.user._id))],
+          events: [new Types.ObjectId(String(event._id))],
+        },
+      },
+    );
 
+    const outDir = makeTempDir();
     const backup = await backupDatabase({ outDir });
     const originalUsers = await User.collection.find({}).toArray();
     const originalEvents = await Event.collection.find({}).toArray();
@@ -134,9 +184,15 @@ describe("db:backup and db:restore", () => {
     const events = await Event.collection.find({}).toArray();
     const categories = await Category.collection.find({}).toArray();
 
-    expect(users).toHaveLength(originalUsers.length);
-    expect(events).toHaveLength(originalEvents.length);
-    expect(categories).toHaveLength(originalCategories.length);
+    expect(normalizedCollection(users)).toBe(
+      normalizedCollection(originalUsers),
+    );
+    expect(normalizedCollection(events)).toBe(
+      normalizedCollection(originalEvents),
+    );
+    expect(normalizedCollection(categories)).toBe(
+      normalizedCollection(originalCategories),
+    );
 
     const restoredEvent = await Event.findById(event._id);
     expect(restoredEvent).not.toBeNull();
@@ -145,14 +201,24 @@ describe("db:backup and db:restore", () => {
     expect((restoredEvent?.start_date as Date).toISOString()).toBe(
       start.toISOString(),
     );
+    expect(restoredEvent?.comments.map(String)).toEqual([String(commentId)]);
+    expect(restoredEvent?.ratings.map(String)).toEqual([String(ratingId)]);
+    expect(restoredEvent?.users.map(String).sort()).toEqual(
+      [String(owner.user._id), String(attendee.user._id)].sort(),
+    );
+
     const storedRaw = await Event.collection.findOne({
-      _id: new Types.ObjectId(event._id),
+      _id: new Types.ObjectId(String(event._id)),
     });
     expect(storedRaw?._id).toBeInstanceOf(Types.ObjectId);
     expect(String(storedRaw?._id)).toBe(String(event._id));
 
     const restoredUser = await User.findById(owner.user._id);
     expect(restoredUser?.email).toBe(owner.user.email);
+    expect(restoredUser?.friends.map(String)).toEqual([
+      String(attendee.user._id),
+    ]);
+    expect(restoredUser?.events.map(String)).toEqual([String(event._id)]);
     const restoredCategory = await Category.findById(category._id);
     expect(restoredCategory?.name).toBe("Music");
   });
@@ -179,6 +245,21 @@ describe("db:backup and db:restore", () => {
     expect(await Category.findById(extra._id)).toBeNull();
     expect(await Category.findById(originalCategory._id)).not.toBeNull();
     expect(await User.findById(owner.user._id)).not.toBeNull();
+  });
+
+  it("rejects a backup whose collection count does not match its documents", async () => {
+    const outDir = makeTempDir();
+    const file = path.join(outDir, "corrupt.json.gz");
+    const payload = serializeBackupFile({
+      database: "test",
+      createdAt: new Date("2027-01-04T00:00:00.000Z").toISOString(),
+      collections: { users: { count: 2, documents: [{ _id: 1 }] } },
+    });
+    fs.writeFileSync(file, zlib.gzipSync(Buffer.from(payload, "utf8")));
+
+    await expect(
+      restoreDatabase({ file, uri: "mongodb://127.0.0.1:1/eventnetwork" }),
+    ).rejects.toThrow("does not match");
   });
 
   it("refuses production restore without ALLOW_RESTORE=1 before connecting", async () => {

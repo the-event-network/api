@@ -26,9 +26,13 @@ function parseCollection(value: unknown): BackupCollection {
     if (!isRecord(document)) throw new Error("Invalid backup document");
     parsedDocuments.push(document);
   }
-  const count =
-    typeof value.count === "number" ? value.count : documents.length;
-  return { count, documents: parsedDocuments };
+  if (
+    typeof value.count !== "number" ||
+    value.count !== parsedDocuments.length
+  ) {
+    throw new Error("Backup collection count does not match documents");
+  }
+  return { count: value.count, documents: parsedDocuments };
 }
 
 export function parseBackupFile(raw: string): BackupFile {

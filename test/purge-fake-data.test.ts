@@ -1,5 +1,5 @@
 import { Types } from "mongoose";
-import { purgeFakeData } from "../src/scripts/purge-fake-data";
+import { purgeFakeData, PurgeFakeResult } from "../src/scripts/purge-fake-data";
 import { Category, Comment, Event, Rating, User } from "../src/models";
 import { clearTestDb, closeTestDb, connectTestDb } from "./helpers/db";
 import {
@@ -7,6 +7,7 @@ import {
   createTestEvent,
   createUser,
 } from "./helpers/factories";
+import { captureStderr, captureStdout } from "./helpers/stdout";
 
 interface PurgeFixture {
   seedUserId: Types.ObjectId;
@@ -163,20 +164,6 @@ async function buildFixture(): Promise<PurgeFixture> {
   };
 }
 
-function captureStdout(): { lines: string[]; restore: () => void } {
-  const lines: string[] = [];
-  const spy = jest
-    .spyOn(process.stdout, "write")
-    .mockImplementation((chunk: unknown): boolean => {
-      lines.push(String(chunk));
-      return true;
-    });
-  return {
-    lines,
-    restore: () => spy.mockRestore(),
-  };
-}
-
 describe("db:purge-fake", () => {
   beforeAll(async () => {
     await connectTestDb();
@@ -190,10 +177,10 @@ describe("db:purge-fake", () => {
     await clearTestDb();
   });
 
-  it("is dry-run by default with zero writes", async () => {
+  it("is dry-run by default with zero writes and lists matched seed users", async () => {
     const fixture = await buildFixture();
     const captured = captureStdout();
-    let result;
+    let result: PurgeFakeResult;
     try {
       result = await purgeFakeData();
     } finally {
@@ -209,9 +196,20 @@ describe("db:purge-fake", () => {
       attendanceLinks: 1,
     });
     expect(result.remaining).toBeUndefined();
-    expect(captured.lines.join("")).toContain(
+    const output = captured.text();
+    expect(output).toContain(
+      "seed user username=johndoe email=johndoe@example.com",
+    );
+    expect(output).toContain(
+      "seed user username=listed_example_off email=listed_example_off@example.com",
+    );
+    expect(output).not.toContain("unlisted_example_on");
+    expect(output).not.toContain("realperson@real-domain.com");
+    expect(output).toContain(
       "purge dryRun=true users=2 events=1 comments=2 ratings=2 attendanceLinks=1",
     );
+    expect(output).toContain("dry-run: no changes written");
+    expect(output).toContain("re-run with --apply to delete");
     expect(await User.countDocuments()).toBe(4);
     expect(await Event.countDocuments()).toBe(2);
     expect(await Comment.countDocuments()).toBe(3);
@@ -222,10 +220,31 @@ describe("db:purge-fake", () => {
     expect(realEvent?.ratings).toHaveLength(2);
   });
 
+  it("warns and stays dry-run when --apply and --dry-run are combined", async () => {
+    await buildFixture();
+    const out = captureStdout();
+    const err = captureStderr();
+    let result: PurgeFakeResult;
+    try {
+      result = await purgeFakeData({ apply: true, dryRun: true });
+    } finally {
+      out.restore();
+      err.restore();
+    }
+
+    expect(result.dryRun).toBe(true);
+    expect(result.users).toBe(2);
+    expect(result.remaining).toBeUndefined();
+    expect(err.text()).toContain("--dry-run overrides --apply");
+    expect(out.text()).toContain("purge dryRun=true");
+    expect(await User.countDocuments()).toBe(4);
+    expect(await Event.countDocuments()).toBe(2);
+  });
+
   it("applies the purge, preserves real data and is idempotent", async () => {
     const fixture = await buildFixture();
     const captured = captureStdout();
-    let applied;
+    let applied: PurgeFakeResult;
     try {
       applied = await purgeFakeData({ apply: true });
     } finally {
@@ -241,7 +260,10 @@ describe("db:purge-fake", () => {
       attendanceLinks: 1,
       remaining: { users: 2, events: 1, comments: 1, ratings: 1 },
     });
-    const output = captured.lines.join("");
+    const output = captured.text();
+    expect(output).toContain(
+      "seed user username=johndoe email=johndoe@example.com",
+    );
     expect(output).toContain(
       "purge dryRun=false users=2 events=1 comments=2 ratings=2 attendanceLinks=1",
     );

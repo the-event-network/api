@@ -30,6 +30,16 @@ export interface BackupResult {
   documents: number;
 }
 
+function resolveBackupPath(outDir: string, baseName: string): string {
+  let attempt = 0;
+  while (true) {
+    const suffix = attempt === 0 ? "" : `-${attempt}`;
+    const file = path.join(outDir, `${baseName}${suffix}.json.gz`);
+    if (!fs.existsSync(file)) return file;
+    attempt += 1;
+  }
+}
+
 export async function backupDatabase(
   options: BackupOptions = {},
 ): Promise<BackupResult> {
@@ -65,11 +75,11 @@ export async function backupDatabase(
       createdAt: now.toISOString(),
       collections,
     };
-    const file = path.join(
-      outDir,
-      `${db.databaseName}-${backupTimestamp(now)}.json.gz`,
-    );
     await fs.promises.mkdir(outDir, { recursive: true });
+    const file = resolveBackupPath(
+      outDir,
+      `${db.databaseName}-${backupTimestamp(now)}`,
+    );
     const compressed = await gzip(
       Buffer.from(serializeBackupFile(backup), "utf8"),
     );
