@@ -1,4 +1,4 @@
-function databaseNameFromUri(uri: string | undefined): string | null {
+export function databaseNameFromUri(uri: string | undefined): string | null {
   if (!uri) return null;
   const withoutScheme = uri.replace(/^mongodb(?:\+srv)?:\/\//i, "");
   const pathStart = withoutScheme.indexOf("/");
