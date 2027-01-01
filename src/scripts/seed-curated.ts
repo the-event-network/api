@@ -2,7 +2,11 @@ import "../config/loadEnv";
 import crypto from "node:crypto";
 import { Types } from "mongoose";
 import { delPattern } from "../cache";
-import { assertEnvironmentTarget } from "../config/envGuard";
+import redisClient from "../cache/client";
+import {
+  assertEnvironmentTarget,
+  databaseNameFromUri,
+} from "../config/envGuard";
 import { Category, Comment, Event, Rating, User } from "../models";
 import {
   curatedCategoryNames,
@@ -445,17 +449,40 @@ async function seedAttendees(
   }
 }
 
+const KNOWN_FLAGS = new Set(["--apply", "--dry-run", "--uri"]);
+
+export function unknownSeedFlags(argv: string[]): string[] {
+  return argv
+    .slice(2)
+    .map((arg) => arg.split("=")[0])
+    .filter((flag) => flag.startsWith("--") && !KNOWN_FLAGS.has(flag));
+}
+
+function printCacheHint(): void {
+  printError(
+    `events:* cache may still be stale: purge Redis manually, e.g. redis-cli -u "$REDIS_URL" --scan --pattern 'events:*' | xargs -r redis-cli -u "$REDIS_URL" DEL`,
+  );
+}
+
 async function invalidateEventCache(): Promise<boolean> {
   try {
     await delPattern("events:*");
-    printLine("cache invalidated pattern=events:*");
-    return true;
   } catch (err) {
     printError(
       `cache invalidation failed: ${err instanceof Error ? err.message : String(err)}`,
     );
+    printCacheHint();
     return false;
   }
+  if (redisClient.status !== "ready") {
+    printError(
+      `cache invalidation failed: Redis connection status is ${redisClient.status}`,
+    );
+    printCacheHint();
+    return false;
+  }
+  printLine("cache invalidated pattern=events:*");
+  return true;
 }
 
 function printCounts(label: string, counts: CollectionCounts): void {
@@ -489,6 +516,7 @@ export async function seedCurated(
   assertEnvironmentTarget({ ...process.env, MONGODB_URI: uri });
 
   return withMongoConnection(uri, async () => {
+    printLine(`target db=${databaseNameFromUri(uri) ?? "unknown"}`);
     const result: SeedCuratedResult = {
       dryRun,
       categories: emptyCounts(),
@@ -541,6 +569,10 @@ export async function seedCurated(
 }
 
 async function main(): Promise<void> {
+  const unknown = unknownSeedFlags(process.argv);
+  if (unknown.length > 0) {
+    printError(`warning: ignoring unknown flags: ${unknown.join(", ")}`);
+  }
   try {
     await seedCurated({
       apply: hasFlag("--apply"),

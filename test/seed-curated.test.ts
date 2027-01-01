@@ -2,10 +2,15 @@ import request from "supertest";
 import { Types } from "mongoose";
 import { createApp } from "../src/app";
 import { getOrSet } from "../src/cache";
+import redisClient from "../src/cache/client";
 import { generateToken } from "../src/config/tokens";
 import { Category, Comment, Event, Rating, User } from "../src/models";
 import { curatedEvents, curatedPeople } from "../src/seeder/curated";
-import { seedCurated, SeedCuratedResult } from "../src/scripts/seed-curated";
+import {
+  seedCurated,
+  SeedCuratedResult,
+  unknownSeedFlags,
+} from "../src/scripts/seed-curated";
 import { clearTestDb, closeTestDb, connectTestDb } from "./helpers/db";
 import {
   bearer,
@@ -81,6 +86,7 @@ describe("seed:curated", () => {
       ratings: totalRatings(),
     });
 
+    expect(output).toContain("target db=eventnetwork");
     expect(output).toContain("seed:curated dryRun=false");
     expect(output).toContain(
       `users created=${curatedPeople.length} existing=0`,
@@ -414,6 +420,66 @@ describe("seed:curated", () => {
     await getOrSet("events:list:feed", 60, async () => ({ stale: true }));
     await seedCurated({ dryRun: true });
     expect(fakeRedisKeys()).toContain("events:list:feed");
+  });
+
+  it("warns about unknown flags instead of silently ignoring them", () => {
+    expect(
+      unknownSeedFlags([
+        "node",
+        "seed-curated",
+        "--apply",
+        "--dry-run",
+        "--uri",
+      ]),
+    ).toEqual([]);
+    expect(
+      unknownSeedFlags([
+        "node",
+        "seed-curated",
+        "--apply",
+        "--uri=mongodb://host/eventnetwork",
+      ]),
+    ).toEqual([]);
+    expect(
+      unknownSeedFlags([
+        "node",
+        "seed-curated",
+        "--aply",
+        "--dry-run",
+        "--forze",
+      ]),
+    ).toEqual(["--aply", "--forze"]);
+  });
+
+  it("reports a stale-cache hint when Redis is not ready", async () => {
+    await applyCurated();
+    const client = redisClient as unknown as { status: string };
+    const previousStatus = client.status;
+    const out = captureStdout();
+    const err = captureStderr();
+    let result: SeedCuratedResult;
+    try {
+      client.status = "end";
+      result = await seedCurated({ apply: true });
+    } finally {
+      client.status = previousStatus;
+      out.restore();
+      err.restore();
+    }
+
+    expect(result.cacheInvalidated).toBe(false);
+    expect(result.totals).toEqual({
+      users: curatedPeople.length,
+      events: curatedEvents.length,
+      comments: totalComments(),
+      ratings: totalRatings(),
+    });
+    expect(out.text()).toContain(
+      `totals users=${curatedPeople.length} events=${curatedEvents.length}`,
+    );
+    expect(err.text()).toContain("cache invalidation failed");
+    expect(err.text()).toContain("events:*");
+    expect(err.text()).toContain("redis-cli");
   });
 
   it("completes the seed and reports counts when Redis fails", async () => {
