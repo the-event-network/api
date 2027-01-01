@@ -1,7 +1,15 @@
-export function assertSeedAllowed(env: NodeJS.ProcessEnv = process.env): void {
-  if (env.NODE_ENV === "production" && env.ALLOW_DESTRUCTIVE_SEED !== "1") {
+export interface SeedGuardOptions {
+  env?: NodeJS.ProcessEnv;
+  confirmDrop?: boolean;
+}
+
+export function assertSeedAllowed(options: SeedGuardOptions = {}): void {
+  const env = options.env ?? process.env;
+  const allowed = env.ALLOW_DESTRUCTIVE_SEED === "1";
+  const confirmed = options.confirmDrop ?? false;
+  if (!allowed || !confirmed) {
     throw new Error(
-      "Refusing to seed in production without ALLOW_DESTRUCTIVE_SEED=1",
+      "Refusing destructive seed: requires ALLOW_DESTRUCTIVE_SEED=1 and --confirm-drop",
     );
   }
 }
