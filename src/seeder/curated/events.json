@@ -672,5 +672,406 @@
       { "username": "andres.villalobos", "rating": 4 },
       { "username": "xime.rojas", "rating": 4 }
     ]
+  },
+  {
+    "title": "Late Set Jazz at the Blue Note",
+    "description": "A quintet plays two sets of hard bop and modern standards in the main room on West 3rd Street. Doors open thirty minutes before the first set and the kitchen keeps serving dinner until last call.",
+    "img": "https://images.unsplash.com/photo-1511671782779-c97d3d27a1d4?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-08T23:30:00.000Z",
+    "end_date": "2026-10-09T02:00:00.000Z",
+    "location": "Blue Note Jazz Club, 131 W 3rd St",
+    "city": "New York",
+    "country": "US",
+    "latitude": 40.7309,
+    "longitude": -74.0007,
+    "category": "Music",
+    "createdBy": "dan.hayes",
+    "min_age": 18,
+    "max_age": 99,
+    "min_to_pay": 35,
+    "total_to_pay": 35,
+    "link_to_pay": "https://www.bluenotejazz.com/newyork/shows/",
+    "deadline_to_pay": "2026-10-07T23:59:00.000Z",
+    "attendees": [
+      "em.carter",
+      "tylerbrooks",
+      "jordan.pierce",
+      "nathan.cole",
+      "megan.sullivan"
+    ],
+    "comments": [
+      {
+        "username": "em.carter",
+        "text": "The rhythm section was tight and the second set went long."
+      },
+      {
+        "username": "tylerbrooks",
+        "text": "Tight room, great sound, and the band took requests from the crowd."
+      },
+      {
+        "username": "jordan.pierce",
+        "text": "We grabbed dinner before the set and still had a table near the stage."
+      },
+      {
+        "username": "nathan.cole",
+        "text": "Worth the cover charge just for the piano solo in the closing tune."
+      }
+    ],
+    "ratings": [
+      { "username": "em.carter", "rating": 5 },
+      { "username": "tylerbrooks", "rating": 5 },
+      { "username": "jordan.pierce", "rating": 4 },
+      { "username": "nathan.cole", "rating": 5 },
+      { "username": "megan.sullivan", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Indie Makers Market at the Brooklyn Museum",
+    "description": "Sixty local makers fill the museum's glass pavilion with ceramics, prints, candles and small-batch jewelry. Entry is free, kids are welcome, and a dozen vendors run short demonstrations through the afternoon.",
+    "img": "https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-14T15:00:00.000Z",
+    "end_date": "2026-11-14T21:00:00.000Z",
+    "location": "Brooklyn Museum, 200 Eastern Pkwy",
+    "city": "New York",
+    "country": "US",
+    "latitude": 40.6712,
+    "longitude": -73.9637,
+    "category": "Art & Culture",
+    "createdBy": "em.carter",
+    "min_age": 12,
+    "attendees": [
+      "dan.hayes",
+      "ashley.morgan",
+      "hannah.whitaker",
+      "megan.sullivan",
+      "nathan.cole"
+    ],
+    "comments": [
+      {
+        "username": "dan.hayes",
+        "text": "Came for the ceramics table and left with two mugs."
+      },
+      {
+        "username": "hannah.whitaker",
+        "text": "Great mix of vendors and a short line at the coat check."
+      },
+      {
+        "username": "megan.sullivan",
+        "text": "The candle booth near the entrance sold out before noon."
+      },
+      {
+        "username": "nathan.cole",
+        "text": "Loved that most booths took cards, no cash needed."
+      }
+    ],
+    "ratings": [
+      { "username": "dan.hayes", "rating": 4 },
+      { "username": "ashley.morgan", "rating": 5 },
+      { "username": "hannah.whitaker", "rating": 5 },
+      { "username": "megan.sullivan", "rating": 4 },
+      { "username": "nathan.cole", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Cinespia Screening of Casablanca at Hollywood Forever",
+    "description": "An outdoor screening of Casablanca on the Fairbanks Lawn under the palm trees. Gates open at six, the film starts after sunset, and guests spread blankets on the grass with picnic dinners.",
+    "img": "https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-17T01:30:00.000Z",
+    "end_date": "2026-10-17T04:30:00.000Z",
+    "location": "Hollywood Forever Cemetery, 6000 Santa Monica Blvd",
+    "city": "Los Angeles",
+    "country": "US",
+    "latitude": 34.0889,
+    "longitude": -118.3194,
+    "category": "Cinema & Movies",
+    "createdBy": "ashley.morgan",
+    "min_age": 12,
+    "min_to_pay": 18,
+    "total_to_pay": 18,
+    "link_to_pay": "https://cinespia.org/tickets",
+    "deadline_to_pay": "2026-10-15T23:59:00.000Z",
+    "attendees": [
+      "tylerbrooks",
+      "em.carter",
+      "marcus.bennett",
+      "jordan.pierce",
+      "hannah.whitaker"
+    ],
+    "comments": [
+      {
+        "username": "tylerbrooks",
+        "text": "Get there early for a good spot on the lawn."
+      },
+      {
+        "username": "em.carter",
+        "text": "The projector and sound were solid, and the crowd stayed quiet."
+      },
+      {
+        "username": "marcus.bennett",
+        "text": "Classic film, warm night, and a well-run line at the gate."
+      },
+      {
+        "username": "hannah.whitaker",
+        "text": "Bring a jacket, it gets chilly after sunset."
+      }
+    ],
+    "ratings": [
+      { "username": "tylerbrooks", "rating": 5 },
+      { "username": "em.carter", "rating": 5 },
+      { "username": "marcus.bennett", "rating": 4 },
+      { "username": "jordan.pierce", "rating": 5 },
+      { "username": "hannah.whitaker", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Photo Walk through the Arts District",
+    "description": "A two-hour walk past murals, loading docks and brick warehouses with a working street photographer leading the group. Bring any camera, from a phone to a film body, and we finish at a coffee bar to review shots.",
+    "img": "https://images.unsplash.com/photo-1452587925148-ce544e77e70d?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-21T17:00:00.000Z",
+    "end_date": "2026-11-21T20:00:00.000Z",
+    "location": "Hauser & Wirth, 901 E 3rd St",
+    "city": "Los Angeles",
+    "country": "US",
+    "latitude": 34.0455,
+    "longitude": -118.2356,
+    "category": "Photography",
+    "createdBy": "tylerbrooks",
+    "min_age": 16,
+    "attendees": [
+      "ashley.morgan",
+      "claire.donovan",
+      "dan.hayes",
+      "nathan.cole",
+      "marcus.bennett"
+    ],
+    "comments": [
+      {
+        "username": "ashley.morgan",
+        "text": "The guide pointed out light and shadow spots I would have missed."
+      },
+      {
+        "username": "claire.donovan",
+        "text": "Good pace and plenty of stops to shoot the warehouses."
+      },
+      {
+        "username": "dan.hayes",
+        "text": "Learn your camera settings before you come, the group moves fast."
+      },
+      {
+        "username": "marcus.bennett",
+        "text": "Coffee stop at the end was a nice way to compare photos."
+      }
+    ],
+    "ratings": [
+      { "username": "ashley.morgan", "rating": 5 },
+      { "username": "claire.donovan", "rating": 4 },
+      { "username": "dan.hayes", "rating": 4 },
+      { "username": "nathan.cole", "rating": 5 },
+      { "username": "marcus.bennett", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Craft Beer Tasting at Revolution Brewing",
+    "description": "A guided flight of six house beers is served in the Kedzie taproom, with a brewer walking through each style from pilsner to barrel-aged stout. Snacks are included and the taproom stays open after the tasting.",
+    "img": "https://images.unsplash.com/photo-1514933651103-005eec06c04b?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-07T01:00:00.000Z",
+    "end_date": "2026-11-07T04:00:00.000Z",
+    "location": "Revolution Brewing Taproom, 3340 N Kedzie Ave",
+    "city": "Chicago",
+    "country": "US",
+    "latitude": 41.9427,
+    "longitude": -87.708,
+    "category": "Food & Drinks",
+    "createdBy": "megan.sullivan",
+    "min_age": 21,
+    "min_to_pay": 30,
+    "total_to_pay": 30,
+    "link_to_pay": "https://revbrew.com/events",
+    "deadline_to_pay": "2026-11-05T23:59:00.000Z",
+    "attendees": [
+      "em.carter",
+      "dan.hayes",
+      "tylerbrooks",
+      "jordan.pierce",
+      "claire.donovan"
+    ],
+    "comments": [
+      {
+        "username": "em.carter",
+        "text": "The barrel-aged stout was the standout of the flight."
+      },
+      {
+        "username": "dan.hayes",
+        "text": "Brewer answered every question about the hop bill."
+      },
+      {
+        "username": "tylerbrooks",
+        "text": "Six pours is plenty, grab dinner before you go."
+      },
+      {
+        "username": "claire.donovan",
+        "text": "Taproom got loud once the tour buses arrived."
+      }
+    ],
+    "ratings": [
+      { "username": "em.carter", "rating": 5 },
+      { "username": "dan.hayes", "rating": 5 },
+      { "username": "tylerbrooks", "rating": 4 },
+      { "username": "jordan.pierce", "rating": 4 },
+      { "username": "claire.donovan", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Friday Night Roots Showcase at the Continental Club",
+    "description": "Three Texas bands play back-to-back sets of country, rockabilly and blues on the South Congress stage. Doors open at eight, the first band starts at nine, and the dance floor stays busy until close.",
+    "img": "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-26T02:00:00.000Z",
+    "end_date": "2026-09-26T05:00:00.000Z",
+    "location": "Continental Club, 1315 S Congress Ave",
+    "city": "Austin",
+    "country": "US",
+    "latitude": 30.2505,
+    "longitude": -97.7506,
+    "category": "Music",
+    "createdBy": "jordan.pierce",
+    "min_age": 21,
+    "min_to_pay": 15,
+    "total_to_pay": 15,
+    "link_to_pay": "https://continentalclub.com/austin",
+    "deadline_to_pay": "2026-09-24T23:59:00.000Z",
+    "attendees": [
+      "hannah.whitaker",
+      "nathan.cole",
+      "ashley.morgan",
+      "marcus.bennett",
+      "megan.sullivan"
+    ],
+    "comments": [
+      {
+        "username": "hannah.whitaker",
+        "text": "The middle band played a set of rockabilly covers that brought the house down."
+      },
+      {
+        "username": "nathan.cole",
+        "text": "Small room, loud amps, exactly what you want on a Friday."
+      },
+      {
+        "username": "ashley.morgan",
+        "text": "Cash bar was quick even between sets."
+      },
+      {
+        "username": "megan.sullivan",
+        "text": "Street parking fills up early, rideshare was the right call."
+      }
+    ],
+    "ratings": [
+      { "username": "hannah.whitaker", "rating": 5 },
+      { "username": "nathan.cole", "rating": 5 },
+      { "username": "ashley.morgan", "rating": 4 },
+      { "username": "marcus.bennett", "rating": 4 },
+      { "username": "megan.sullivan", "rating": 5 }
+    ]
+  },
+  {
+    "title": "Gallery Night at the Pérez Art Museum Miami",
+    "description": "An evening opening of the museum's waterfront galleries with two curators speaking about the new photography wing. Tickets include the talk, the terrace stays open for sunset, and the gift shop runs late.",
+    "img": "https://images.unsplash.com/photo-1533928298208-27ff66555d8d?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-20T23:00:00.000Z",
+    "end_date": "2026-11-21T03:00:00.000Z",
+    "location": "Pérez Art Museum Miami, 1103 Biscayne Blvd",
+    "city": "Miami",
+    "country": "US",
+    "latitude": 25.7858,
+    "longitude": -80.1866,
+    "category": "Art & Culture",
+    "createdBy": "marcus.bennett",
+    "min_age": 16,
+    "min_to_pay": 25,
+    "total_to_pay": 25,
+    "link_to_pay": "https://pamm.org/calendar",
+    "deadline_to_pay": "2026-11-19T23:59:00.000Z",
+    "attendees": [
+      "claire.donovan",
+      "jordan.pierce",
+      "em.carter",
+      "tylerbrooks",
+      "megan.sullivan"
+    ],
+    "comments": [
+      {
+        "username": "claire.donovan",
+        "text": "The curator talk on the photography wing was the best part."
+      },
+      {
+        "username": "jordan.pierce",
+        "text": "Sunset on the terrace alone was worth the ticket."
+      },
+      {
+        "username": "em.carter",
+        "text": "Gallery rooms were crowded but you could still see the prints up close."
+      },
+      {
+        "username": "tylerbrooks",
+        "text": "Short tour, then free time to wander the second floor."
+      }
+    ],
+    "ratings": [
+      { "username": "claire.donovan", "rating": 5 },
+      { "username": "jordan.pierce", "rating": 5 },
+      { "username": "em.carter", "rating": 4 },
+      { "username": "tylerbrooks", "rating": 4 },
+      { "username": "megan.sullivan", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Morning Kayak Tour on Lake Union",
+    "description": "A guided paddle across Lake Union past the houseboats and the floating docks, with a stop near Gas Works Park for photos of the skyline. No experience needed, and the price covers the kayak, paddle and life vest.",
+    "img": "https://images.unsplash.com/photo-1544551763-46a013bb70d5?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-19T16:00:00.000Z",
+    "end_date": "2026-09-19T19:00:00.000Z",
+    "location": "Moss Bay Kayak, 1001 Fairview Ave N",
+    "city": "Seattle",
+    "country": "US",
+    "latitude": 47.6262,
+    "longitude": -122.3346,
+    "category": "Nature & Adventure",
+    "createdBy": "claire.donovan",
+    "min_age": 12,
+    "min_to_pay": 55,
+    "total_to_pay": 55,
+    "link_to_pay": "https://mossbay.net/kayak-tours",
+    "deadline_to_pay": "2026-09-17T23:59:00.000Z",
+    "attendees": [
+      "nathan.cole",
+      "ashley.morgan",
+      "dan.hayes",
+      "hannah.whitaker",
+      "marcus.bennett"
+    ],
+    "comments": [
+      {
+        "username": "nathan.cole",
+        "text": "Calm water and a great guide, easy paddle for beginners."
+      },
+      {
+        "username": "ashley.morgan",
+        "text": "Skyline photos from Gas Works were unreal."
+      },
+      {
+        "username": "dan.hayes",
+        "text": "Bring a dry bag, splashes from the tour boats reach the kayak."
+      },
+      {
+        "username": "hannah.whitaker",
+        "text": "Life vests were new and fit well, staff was helpful."
+      }
+    ],
+    "ratings": [
+      { "username": "nathan.cole", "rating": 5 },
+      { "username": "ashley.morgan", "rating": 5 },
+      { "username": "dan.hayes", "rating": 4 },
+      { "username": "hannah.whitaker", "rating": 4 },
+      { "username": "marcus.bennett", "rating": 4 }
+    ]
   }
 ]

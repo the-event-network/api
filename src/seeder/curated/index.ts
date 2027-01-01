@@ -2,8 +2,8 @@ import isRecord from "../../utils/isRecord";
 import eventsData from "./events.json";
 import peopleData from "./people.json";
 
-export type CuratedCountry = "AR" | "MX";
-export type CuratedLanguage = "es";
+export type CuratedCountry = "AR" | "MX" | "US";
+export type CuratedLanguage = "es" | "en";
 
 export interface CuratedPerson {
   username: string;
@@ -129,14 +129,14 @@ function stringList(
   });
 }
 
-function parseCountry(value: unknown, label: string): CuratedCountry {
-  if (value === "AR" || value === "MX") return value;
-  throw new Error(`${label}.country must be AR or MX`);
+export function parseCountry(value: unknown, label: string): CuratedCountry {
+  if (value === "AR" || value === "MX" || value === "US") return value;
+  throw new Error(`${label}.country must be AR, MX or US`);
 }
 
-function parseLanguage(value: unknown, label: string): CuratedLanguage {
-  if (value === "es") return value;
-  throw new Error(`${label}.language must be es`);
+export function parseLanguage(value: unknown, label: string): CuratedLanguage {
+  if (value === "es" || value === "en") return value;
+  throw new Error(`${label}.language must be es or en`);
 }
 
 function parsePerson(value: unknown, label: string): CuratedPerson {
