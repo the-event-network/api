@@ -1,0 +1,676 @@
+[
+  {
+    "title": "Ciclo de Jazz en el Teatro Colón",
+    "description": "Cuarteto de cuerdas y piano interpreta standards de jazz y arreglos de Piazzolla en la Sala Dorada. La función dura dos horas con un intervalo breve; el acceso es por Cerrito 628.",
+    "img": "https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-19T23:00:00.000Z",
+    "end_date": "2026-09-20T01:30:00.000Z",
+    "location": "Teatro Colón, Cerrito 628",
+    "city": "CABA",
+    "country": "AR",
+    "latitude": -34.6011,
+    "longitude": -58.3833,
+    "category": "Music",
+    "createdBy": "julipereyra",
+    "min_age": 16,
+    "max_age": 99,
+    "min_to_pay": 12000,
+    "total_to_pay": 12000,
+    "link_to_pay": "https://ventas.teatrocolon.org.ar/ciclo-jazz",
+    "deadline_to_pay": "2026-09-18T23:59:00.000Z",
+    "attendees": [
+      "maru.suarez",
+      "sofi.benitez",
+      "gonza.ibarra",
+      "nico.guzman",
+      "valealonso",
+      "cami.ferreyra"
+    ],
+    "comments": [
+      {
+        "username": "maru.suarez",
+        "text": "La acústica de la sala es impecable, volvería sin dudarlo."
+      },
+      {
+        "username": "sofi.benitez",
+        "text": "El programa con Piazzolla fue lo mejor de la noche."
+      },
+      {
+        "username": "gonza.ibarra",
+        "text": "Salimos encantados, aunque conviene llegar con tiempo por la fila."
+      },
+      {
+        "username": "nico.guzman",
+        "text": "Muy buena selección de standards, el pianista estuvo enorme."
+      }
+    ],
+    "ratings": [
+      { "username": "maru.suarez", "rating": 5 },
+      { "username": "sofi.benitez", "rating": 5 },
+      { "username": "gonza.ibarra", "rating": 4 },
+      { "username": "nico.guzman", "rating": 5 },
+      { "username": "valealonso", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Feria de ilustración y fanzines en el CCK",
+    "description": "Más de cuarenta ilustradores y editoriales independientes ocupan el patio y las salas del CCK con fanzines, prints y charlas abiertas. Entrada libre y gratuita durante toda la tarde.",
+    "img": "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-03T18:00:00.000Z",
+    "end_date": "2026-10-04T00:00:00.000Z",
+    "location": "Centro Cultural Kirchner, Sarmiento 151",
+    "city": "CABA",
+    "country": "AR",
+    "latitude": -34.603,
+    "longitude": -58.3694,
+    "category": "Art & Culture",
+    "createdBy": "maru.suarez",
+    "attendees": [
+      "sofi.benitez",
+      "gonza.ibarra",
+      "lucasramirez",
+      "cami.ferreyra",
+      "mica.torres"
+    ],
+    "comments": [
+      {
+        "username": "sofi.benitez",
+        "text": "Me traje tres fanzines y un par de prints hermosos."
+      },
+      {
+        "username": "lucasramirez",
+        "text": "Muy buena selección de ilustradores, faltó más lugar para talleres."
+      },
+      {
+        "username": "cami.ferreyra",
+        "text": "El patio del CCK estaba ideal para la feria."
+      },
+      {
+        "username": "mica.torres",
+        "text": "Ojalá repitan en marzo, se pasó rápido la tarde."
+      }
+    ],
+    "ratings": [
+      { "username": "sofi.benitez", "rating": 5 },
+      { "username": "lucasramirez", "rating": 4 },
+      { "username": "cami.ferreyra", "rating": 4 },
+      { "username": "mica.torres", "rating": 5 },
+      { "username": "gonza.ibarra", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Milonga de domingo en San Telmo",
+    "description": "Milonga abierta con música en vivo y clase inicial para quienes nunca bailaron tango. Se baila en la pista principal desde las siete y hay barra de bebidas toda la noche.",
+    "img": "https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-18T22:00:00.000Z",
+    "end_date": "2026-10-19T02:00:00.000Z",
+    "location": "La Trastienda, Balcarce 460",
+    "city": "CABA",
+    "country": "AR",
+    "latitude": -34.6135,
+    "longitude": -58.3712,
+    "category": "Dance",
+    "createdBy": "sofi.benitez",
+    "min_age": 18,
+    "attendees": [
+      "julipereyra",
+      "maru.suarez",
+      "gonza.ibarra",
+      "nico.guzman",
+      "valealonso"
+    ],
+    "comments": [
+      {
+        "username": "julipereyra",
+        "text": "Pista llena pero el ambiente estuvo buenísimo toda la noche."
+      },
+      {
+        "username": "maru.suarez",
+        "text": "Música en vivo y parejas de todos los niveles, muy lindo."
+      },
+      {
+        "username": "nico.guzman",
+        "text": "Fui sin saber bailar y aun así la pasé bien."
+      },
+      {
+        "username": "valealonso",
+        "text": "El bar estaba algo lento, el resto diez puntos."
+      }
+    ],
+    "ratings": [
+      { "username": "julipereyra", "rating": 5 },
+      { "username": "maru.suarez", "rating": 5 },
+      { "username": "nico.guzman", "rating": 4 },
+      { "username": "valealonso", "rating": 4 },
+      { "username": "gonza.ibarra", "rating": 3 }
+    ]
+  },
+  {
+    "title": "Encuentro de desarrollo de software del interior",
+    "description": "Jornada completa con charlas sobre backend, testing y observabilidad para equipos que trabajan fuera de Buenos Aires. Incluye almuerzo en el campus y espacio para networking entre las charlas.",
+    "img": "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-07T12:30:00.000Z",
+    "end_date": "2026-11-07T21:00:00.000Z",
+    "location": "Pabellón Argentina, Ciudad Universitaria",
+    "city": "Córdoba",
+    "country": "AR",
+    "latitude": -31.435,
+    "longitude": -64.193,
+    "category": "Technology",
+    "createdBy": "diegoochoa",
+    "min_to_pay": 8000,
+    "total_to_pay": 8000,
+    "link_to_pay": "https://encuentro-dev-interior.com.ar/entradas",
+    "deadline_to_pay": "2026-11-05T23:59:00.000Z",
+    "attendees": [
+      "cami.ferreyra",
+      "gonza.ibarra",
+      "maru.suarez",
+      "nico.guzman",
+      "mica.torres"
+    ],
+    "comments": [
+      {
+        "username": "cami.ferreyra",
+        "text": "Las charlas sobre backend fueron muy concretas, sin humo."
+      },
+      {
+        "username": "gonza.ibarra",
+        "text": "Buen espacio para conectar con gente de otras provincias."
+      },
+      {
+        "username": "maru.suarez",
+        "text": "Me sirvió el taller de testing, aunque faltó tiempo para preguntas."
+      },
+      {
+        "username": "nico.guzman",
+        "text": "El almuerzo en el campus estuvo mejor de lo esperado."
+      }
+    ],
+    "ratings": [
+      { "username": "cami.ferreyra", "rating": 5 },
+      { "username": "gonza.ibarra", "rating": 4 },
+      { "username": "maru.suarez", "rating": 4 },
+      { "username": "nico.guzman", "rating": 5 },
+      { "username": "mica.torres", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Ciclo de cine cordobés en el Cineclub Municipal",
+    "description": "Se proyectan cuatro cortometrajes y un largometraje rodados en la provincia durante el último año. Después de cada función hay una charla con parte del equipo realizador.",
+    "img": "https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-09T22:00:00.000Z",
+    "end_date": "2026-10-10T00:30:00.000Z",
+    "location": "Cineclub Municipal Hugo del Carril, Bv. San Juan 49",
+    "city": "Córdoba",
+    "country": "AR",
+    "latitude": -31.419,
+    "longitude": -64.197,
+    "category": "Cinema & Movies",
+    "createdBy": "cami.ferreyra",
+    "min_to_pay": 2500,
+    "total_to_pay": 2500,
+    "link_to_pay": "https://cineclubmunicipal.gob.ar/cine-cordobes",
+    "deadline_to_pay": "2026-10-09T20:00:00.000Z",
+    "attendees": ["diegoochoa", "mica.torres", "fede.ledesma", "maru.suarez"],
+    "comments": [
+      {
+        "username": "diegoochoa",
+        "text": "Muy bueno el corto sobre los barrios de la ciudad."
+      },
+      {
+        "username": "mica.torres",
+        "text": "La charla posterior con los directores valió la entrada."
+      },
+      {
+        "username": "fede.ledesma",
+        "text": "Calidad de imagen impecable en la sala."
+      }
+    ],
+    "ratings": [
+      { "username": "diegoochoa", "rating": 5 },
+      { "username": "mica.torres", "rating": 5 },
+      { "username": "fede.ledesma", "rating": 4 },
+      { "username": "maru.suarez", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Caminata fotográfica por la costa del Paraná",
+    "description": "Recorrido de tres horas desde el Parque de España hasta el Monumento a la Bandera con consignas de encuadre y luz natural. Vení con cámara o celular; al final compartimos las mejores tomas en un café.",
+    "img": "https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-14T13:00:00.000Z",
+    "end_date": "2026-11-14T16:00:00.000Z",
+    "location": "Parque de España, Sarmiento 700",
+    "city": "Rosario",
+    "country": "AR",
+    "latitude": -32.948,
+    "longitude": -60.629,
+    "category": "Photography",
+    "createdBy": "fede.ledesma",
+    "attendees": ["valealonso", "nico.guzman", "diegoochoa", "cami.ferreyra"],
+    "comments": [
+      {
+        "username": "valealonso",
+        "text": "Terminamos en la costa con una luz increíble para sacar fotos."
+      },
+      {
+        "username": "nico.guzman",
+        "text": "El recorrido fue tranquilo, ideal para cámaras que recién arrancan."
+      },
+      {
+        "username": "diegoochoa",
+        "text": "Buenas recomendaciones de encuadre del organizador."
+      }
+    ],
+    "ratings": [
+      { "username": "valealonso", "rating": 5 },
+      { "username": "nico.guzman", "rating": 4 },
+      { "username": "diegoochoa", "rating": 4 },
+      { "username": "cami.ferreyra", "rating": 5 }
+    ]
+  },
+  {
+    "title": "Picnic y música en vivo en el Parque Central",
+    "description": "Tarde de picnic sobre el césped con bandas mendocinas tocando en el anfiteatro. Llevá manta y mate; hay food trucks y puestos de productores locales en la entrada.",
+    "img": "https://images.unsplash.com/photo-1528605248644-14dd04022da1?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-21T19:00:00.000Z",
+    "end_date": "2026-11-21T23:30:00.000Z",
+    "location": "Parque Central, Bajada del Cerro",
+    "city": "Mendoza",
+    "country": "AR",
+    "latitude": -32.886,
+    "longitude": -68.838,
+    "category": "Social Life",
+    "createdBy": "nico.guzman",
+    "attendees": ["juli.cornejo", "valealonso", "fede.ledesma", "maru.suarez"],
+    "comments": [
+      {
+        "username": "juli.cornejo",
+        "text": "Muy lindo el parque al atardecer, faltó música un rato más."
+      },
+      {
+        "username": "valealonso",
+        "text": "Llevé mantita y termo, plan redondo."
+      },
+      {
+        "username": "fede.ledesma",
+        "text": "Ambiente familiar y buena onda en general."
+      }
+    ],
+    "ratings": [
+      { "username": "juli.cornejo", "rating": 4 },
+      { "username": "valealonso", "rating": 5 },
+      { "username": "fede.ledesma", "rating": 3 },
+      { "username": "maru.suarez", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Concierto de piano en el Teatro Independencia",
+    "description": "Recital de piano con obras de Chopin, Debussy y Ginastera en la sala principal del Teatro Independencia. Butacas numeradas y programa impreso incluido con la entrada.",
+    "img": "https://images.unsplash.com/photo-1516450360452-9312f5e86fc7?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-12-05T23:00:00.000Z",
+    "end_date": "2026-12-06T01:00:00.000Z",
+    "location": "Teatro Independencia, Chile 1124",
+    "city": "Mendoza",
+    "country": "AR",
+    "latitude": -32.8893,
+    "longitude": -68.848,
+    "category": "Music",
+    "createdBy": "juli.cornejo",
+    "min_age": 6,
+    "min_to_pay": 9000,
+    "total_to_pay": 9000,
+    "link_to_pay": "https://entradas.mendoza.gov.ar/teatro-independencia-piano",
+    "deadline_to_pay": "2026-12-05T20:00:00.000Z",
+    "attendees": ["nico.guzman", "valealonso", "fede.ledesma", "maru.suarez"],
+    "comments": [
+      {
+        "username": "nico.guzman",
+        "text": "El programa de Chopin fue impecable."
+      },
+      {
+        "username": "valealonso",
+        "text": "Sala chica y cálida, se escucha cada nota."
+      },
+      {
+        "username": "fede.ledesma",
+        "text": "Salí con ganas de volver a la temporada siguiente."
+      }
+    ],
+    "ratings": [
+      { "username": "nico.guzman", "rating": 5 },
+      { "username": "valealonso", "rating": 5 },
+      { "username": "fede.ledesma", "rating": 4 },
+      { "username": "maru.suarez", "rating": 5 }
+    ]
+  },
+  {
+    "title": "Exposición de arte joven en el Pasaje Dardo Rocha",
+    "description": "Muestra colectiva de ilustración, cerámica y fotografía de artistas platenses menores de treinta años. La inauguración incluye música en vivo en la planta baja y entrada libre.",
+    "img": "https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-26T19:00:00.000Z",
+    "end_date": "2026-09-26T23:00:00.000Z",
+    "location": "Pasaje Dardo Rocha, Calle 50 entre 6 y 7",
+    "city": "La Plata",
+    "country": "AR",
+    "latitude": -34.9188,
+    "longitude": -57.954,
+    "category": "Art & Culture",
+    "createdBy": "lucasramirez",
+    "attendees": ["mica.torres", "maru.suarez", "cami.ferreyra", "gonza.ibarra"],
+    "comments": [
+      {
+        "username": "mica.torres",
+        "text": "Las instalaciones de la planta alta estuvieron muy bien curadas."
+      },
+      {
+        "username": "maru.suarez",
+        "text": "Entrada libre y obras de mucha calidad."
+      },
+      {
+        "username": "cami.ferreyra",
+        "text": "Faltó cartelería en algunas salas, el resto genial."
+      }
+    ],
+    "ratings": [
+      { "username": "mica.torres", "rating": 5 },
+      { "username": "maru.suarez", "rating": 4 },
+      { "username": "cami.ferreyra", "rating": 4 },
+      { "username": "gonza.ibarra", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Noche de ópera en el Palacio de Bellas Artes",
+    "description": "Función de gala con orquesta y coro en la sala principal del Palacio de Bellas Artes. La ópera se canta en italiano con subtítulos en español sobre el escenario.",
+    "img": "https://images.unsplash.com/photo-1503095396549-807759245b35?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-11T01:00:00.000Z",
+    "end_date": "2026-10-11T04:00:00.000Z",
+    "location": "Palacio de Bellas Artes, Av. Juárez s/n",
+    "city": "CDMX",
+    "country": "MX",
+    "latitude": 19.4352,
+    "longitude": -99.1412,
+    "category": "Music",
+    "createdBy": "emiliofuentes",
+    "min_age": 12,
+    "min_to_pay": 450,
+    "total_to_pay": 450,
+    "link_to_pay": "https://palacio.bellasartes.gob.mx/boletos/noche-de-opera",
+    "deadline_to_pay": "2026-10-10T18:00:00.000Z",
+    "attendees": [
+      "regina.castillo",
+      "xime.rojas",
+      "andres.villalobos",
+      "fer.luna",
+      "pao.nunez"
+    ],
+    "comments": [
+      {
+        "username": "regina.castillo",
+        "text": "El montaje fue deslumbrante, la orquesta sonó impecable."
+      },
+      {
+        "username": "xime.rojas",
+        "text": "Larga la fila para entrar pero la función valió cada minuto."
+      },
+      {
+        "username": "andres.villalobos",
+        "text": "Las pantallas de subtítulos ayudan mucho si no seguís la letra italiana."
+      },
+      {
+        "username": "fer.luna",
+        "text": "Volvería a verla solo por el dúo del segundo acto."
+      }
+    ],
+    "ratings": [
+      { "username": "regina.castillo", "rating": 5 },
+      { "username": "xime.rojas", "rating": 5 },
+      { "username": "andres.villalobos", "rating": 4 },
+      { "username": "fer.luna", "rating": 5 },
+      { "username": "pao.nunez", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Yoga al aire libre en el Parque México",
+    "description": "Clase abierta de hatha yoga sobre el pasto del Parque México, apta para principiantes. Traé tu tapete o toalla; la clase dura una hora y media y termina con respiración guiada.",
+    "img": "https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-13T14:00:00.000Z",
+    "end_date": "2026-09-13T16:00:00.000Z",
+    "location": "Parque México, Av. México 190",
+    "city": "CDMX",
+    "country": "MX",
+    "latitude": 19.411,
+    "longitude": -99.169,
+    "category": "Health & Wellness",
+    "createdBy": "xime.rojas",
+    "attendees": [
+      "regina.castillo",
+      "fer.luna",
+      "pao.nunez",
+      "andres.villalobos"
+    ],
+    "comments": [
+      {
+        "username": "regina.castillo",
+        "text": "Empezar el domingo con yoga al aire libre no tiene precio."
+      },
+      {
+        "username": "fer.luna",
+        "text": "La instructora explicó muy bien las variantes para principiantes."
+      },
+      {
+        "username": "pao.nunez",
+        "text": "Llevá agua, el sol pega desde las nueve."
+      }
+    ],
+    "ratings": [
+      { "username": "regina.castillo", "rating": 5 },
+      { "username": "fer.luna", "rating": 5 },
+      { "username": "pao.nunez", "rating": 4 },
+      { "username": "andres.villalobos", "rating": 3 }
+    ]
+  },
+  {
+    "title": "Noche de museo en el Museo Nacional de Antropología",
+    "description": "Recorrido nocturno guiado por las salas mexica y maya con el museo abierto fuera de horario. Las visitas son en grupos de veinte personas y requieren reserva previa.",
+    "img": "https://images.unsplash.com/photo-1518998053901-5348d3961a04?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-08T00:00:00.000Z",
+    "end_date": "2026-11-08T03:00:00.000Z",
+    "location": "Museo Nacional de Antropología, Av. Paseo de la Reforma",
+    "city": "CDMX",
+    "country": "MX",
+    "latitude": 19.426,
+    "longitude": -99.1863,
+    "category": "Art & Culture",
+    "createdBy": "regina.castillo",
+    "attendees": [
+      "emiliofuentes",
+      "xime.rojas",
+      "andres.villalobos",
+      "fer.luna",
+      "ricardo.mendoza"
+    ],
+    "comments": [
+      {
+        "username": "emiliofuentes",
+        "text": "Ver la Piedra del Sol con poca gente fue un lujo."
+      },
+      {
+        "username": "xime.rojas",
+        "text": "El recorrido guiado por la sala mexica estuvo excelente."
+      },
+      {
+        "username": "ricardo.mendoza",
+        "text": "Muy buena idea abrir de noche, aunque el estacionamiento se llenó rápido."
+      },
+      {
+        "username": "andres.villalobos",
+        "text": "Las visitas tienen que reservarse con tiempo, hay cupo limitado."
+      }
+    ],
+    "ratings": [
+      { "username": "emiliofuentes", "rating": 5 },
+      { "username": "xime.rojas", "rating": 5 },
+      { "username": "ricardo.mendoza", "rating": 4 },
+      { "username": "andres.villalobos", "rating": 5 }
+    ]
+  },
+  {
+    "title": "Festival de antojitos poblanos en el Zócalo",
+    "description": "Puestos de cocineras tradicionales con mole poblano, chiles en nogada y tacos árabes durante todo el día. Hay escenario con música regional y mesas comunitarias en la plancha del Zócalo.",
+    "img": "https://images.unsplash.com/photo-1555396273-367ea4eb4db5?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-09-26T18:00:00.000Z",
+    "end_date": "2026-09-26T23:00:00.000Z",
+    "location": "Zócalo de Puebla, Av. Reforma",
+    "city": "Puebla",
+    "country": "MX",
+    "latitude": 19.0437,
+    "longitude": -98.1981,
+    "category": "Food & Drinks",
+    "createdBy": "pao.nunez",
+    "attendees": ["fer.luna", "ricardo.mendoza", "regina.castillo", "emiliofuentes"],
+    "comments": [
+      {
+        "username": "fer.luna",
+        "text": "Los tacos árabes y el mole poblano estaban tremendos."
+      },
+      {
+        "username": "ricardo.mendoza",
+        "text": "Muy buena organización de los puestos, se podía circular bien."
+      },
+      {
+        "username": "regina.castillo",
+        "text": "Vale la pena ir con hambre y probar de todo."
+      }
+    ],
+    "ratings": [
+      { "username": "fer.luna", "rating": 5 },
+      { "username": "ricardo.mendoza", "rating": 4 },
+      { "username": "regina.castillo", "rating": 5 },
+      { "username": "emiliofuentes", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Taller de lectura en voz alta en la Biblioteca Palafoxiana",
+    "description": "Sesión de lectura comentada con textos de escritoras poblanas en el recinto histórico de la Palafoxiana. El cupo es limitado a treinta personas y se recomienda llegar con quince minutos de anticipación.",
+    "img": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-10-17T23:00:00.000Z",
+    "end_date": "2026-10-18T01:00:00.000Z",
+    "location": "Biblioteca Palafoxiana, 5 de Mayo 43",
+    "city": "Puebla",
+    "country": "MX",
+    "latitude": 19.0432,
+    "longitude": -98.1986,
+    "category": "Books",
+    "createdBy": "ricardo.mendoza",
+    "attendees": ["pao.nunez", "fer.luna", "regina.castillo", "emiliofuentes"],
+    "comments": [
+      {
+        "username": "pao.nunez",
+        "text": "Leer en voz alta en ese recinto es una experiencia rara y hermosa."
+      },
+      {
+        "username": "fer.luna",
+        "text": "El grupo llevó textos de escritoras poblanas, muy buen nivel."
+      },
+      {
+        "username": "emiliofuentes",
+        "text": "Cupo reducido, conviene llegar temprano."
+      }
+    ],
+    "ratings": [
+      { "username": "pao.nunez", "rating": 5 },
+      { "username": "fer.luna", "rating": 4 },
+      { "username": "emiliofuentes", "rating": 4 },
+      { "username": "regina.castillo", "rating": 5 }
+    ]
+  },
+  {
+    "title": "Concierto de la Filarmónica de Jalisco en el Degollado",
+    "description": "Programa dedicado a compositores mexicanos del siglo veinte con la Orquesta Filarmónica de Jalisco en el Teatro Degollado. Butacas numeradas y venta de entradas en la taquilla del teatro.",
+    "img": "https://images.unsplash.com/photo-1501281668745-f7f57925c3b4?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-11-15T02:00:00.000Z",
+    "end_date": "2026-11-15T04:00:00.000Z",
+    "location": "Teatro Degollado, Calle Degollado s/n",
+    "city": "Guadalajara",
+    "country": "MX",
+    "latitude": 20.6772,
+    "longitude": -103.347,
+    "category": "Music",
+    "createdBy": "sergio.villasenor",
+    "min_to_pay": 320,
+    "total_to_pay": 320,
+    "link_to_pay": "https://teatrodegollado.jalisco.gob.mx/boletos/filarmonica",
+    "deadline_to_pay": "2026-11-14T20:00:00.000Z",
+    "attendees": ["renata.avila", "mauricio.brambila", "andres.villalobos", "regina.castillo"],
+    "comments": [
+      {
+        "username": "renata.avila",
+        "text": "El Degollado es hermoso y la filarmónica estuvo a la altura."
+      },
+      {
+        "username": "mauricio.brambila",
+        "text": "Buen programa de música mexicana del siglo veinte."
+      },
+      {
+        "username": "andres.villalobos",
+        "text": "Sala con acústica excelente, repetiré."
+      }
+    ],
+    "ratings": [
+      { "username": "renata.avila", "rating": 5 },
+      { "username": "mauricio.brambila", "rating": 5 },
+      { "username": "andres.villalobos", "rating": 4 },
+      { "username": "regina.castillo", "rating": 4 }
+    ]
+  },
+  {
+    "title": "Expo de tecnología y videojuegos en Expo Guadalajara",
+    "description": "Dos días de torneos, stands de estudios independientes y charlas sobre desarrollo de videojuegos en el pabellón principal de Expo Guadalajara. Hay zona de realidad virtual y food court durante todo el evento.",
+    "img": "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=1200&q=80",
+    "start_date": "2026-12-05T16:00:00.000Z",
+    "end_date": "2026-12-05T23:00:00.000Z",
+    "location": "Expo Guadalajara, Av. Mariano Otero 1499",
+    "city": "Guadalajara",
+    "country": "MX",
+    "latitude": 20.6527,
+    "longitude": -103.3965,
+    "category": "Games",
+    "createdBy": "renata.avila",
+    "min_age": 12,
+    "min_to_pay": 350,
+    "total_to_pay": 350,
+    "link_to_pay": "https://expogamer.gdl.mx/entradas",
+    "deadline_to_pay": "2026-12-04T23:59:00.000Z",
+    "attendees": [
+      "mauricio.brambila",
+      "sergio.villasenor",
+      "andres.villalobos",
+      "xime.rojas"
+    ],
+    "comments": [
+      {
+        "username": "mauricio.brambila",
+        "text": "Los torneos de la zona gamer estuvieron bien organizados."
+      },
+      {
+        "username": "sergio.villasenor",
+        "text": "Buenas charlas sobre desarrollo indie, los stands de robótica también."
+      },
+      {
+        "username": "andres.villalobos",
+        "text": "Mucha fila para el stand de realidad virtual."
+      },
+      {
+        "username": "xime.rojas",
+        "text": "Ojalá haya más talleres para chicos el año que viene."
+      }
+    ],
+    "ratings": [
+      { "username": "mauricio.brambila", "rating": 4 },
+      { "username": "sergio.villasenor", "rating": 5 },
+      { "username": "andres.villalobos", "rating": 4 },
+      { "username": "xime.rojas", "rating": 4 }
+    ]
+  }
+]
