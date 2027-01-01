@@ -1,4 +1,4 @@
-export function databaseNameFromUri(uri: string | undefined): string | null {
+function databaseNameFromUri(uri: string | undefined): string | null {
   if (!uri) return null;
   const withoutScheme = uri.replace(/^mongodb(?:\+srv)?:\/\//i, "");
   const pathStart = withoutScheme.indexOf("/");
@@ -8,9 +8,18 @@ export function databaseNameFromUri(uri: string | undefined): string | null {
   if (!dbName) return null;
   try {
     return decodeURIComponent(dbName);
-  } catch (err) {
+  } catch {
     return dbName;
   }
+}
+
+function unfilledPlaceholderKeys(env: NodeJS.ProcessEnv): string[] {
+  return Object.entries(env)
+    .filter(
+      ([, value]) => typeof value === "string" && /\{\{[^}]*\}\}/.test(value),
+    )
+    .map(([key]) => key)
+    .sort();
 }
 
 export function assertEnvironmentTarget(
@@ -30,5 +39,14 @@ export function assertEnvironmentTarget(
     throw new Error(
       `Refusing to run production against staging database "${dbName ?? ""}"`,
     );
+  }
+
+  if (nodeEnv === "staging") {
+    const pending = unfilledPlaceholderKeys(env);
+    if (pending.length > 0) {
+      throw new Error(
+        `Refusing to run staging with unfilled placeholders: ${pending.join(", ")}`,
+      );
+    }
   }
 }
