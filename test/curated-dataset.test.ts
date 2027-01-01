@@ -81,8 +81,26 @@ const DATE_CEILING = new Date("2026-12-20T23:59:59.000Z");
 const NEW_YEAR = new Date("2027-01-01T00:00:00.000Z");
 
 const VOSEO_PATTERN =
-  /\b(traé|llevá|seguís|tenés|podés|sabés|querés|hacé|decí|salí|poné|tené|vení|andá|mirá|fijate|probá|anotate|sumate|avisá|tomá|usá|dejá|empezá|terminá|comprá|reservá|escribí|elegí|pedí|disfrutá|guardá|sacá|subí|volvé|quedate|llevate|acordate|el año que viene)/i;
-const VOS_PATTERN = /\bvos\b/i;
+  /(?<![\p{L}])(traé|llevá|seguís|tenés|podés|sabés|querés|hacé|decí|salí|poné|tené|vení|andá|mirá|fijate|probá|anotate|sumate|avisá|tomá|usá|dejá|empezá|terminá|comprá|reservá|escribí|elegí|pedí|disfrutá|guardá|sacá|subí|volvé|quedate|llevate|acordate|el año que viene)(?![\p{L}])/iu;
+const VOS_PATTERN = /(?<![\p{L}])vos(?![\p{L}])/iu;
+const VOSEO_SAMPLES = [
+  "Traé tu tapete o toalla; la clase dura una hora y media",
+  "Llevá agua, el sol pega desde las nueve.",
+  "Las pantallas de subtítulos ayudan mucho si no seguís la letra italiana.",
+  "Ojalá haya más talleres para chicos el año que viene.",
+  "Hacé la fila temprano y vení con ropa cómoda.",
+  "Andá temprano, que se llena.",
+  "Vos podés anotarte en la lista.",
+];
+const TUTEO_SAMPLES = [
+  "Trae tu tapete o toalla; la clase dura una hora y media",
+  "Lleva agua, el sol pega desde las nueve.",
+  "Las pantallas de subtítulos ayudan mucho si no sigues la letra italiana.",
+  "Ojalá haya más talleres para chicos el próximo año.",
+  "Haz la fila temprano y ven con ropa cómoda.",
+  "Ve temprano, que se llena.",
+  "Tú puedes anotarte en la lista.",
+];
 
 function personCity(address: string): string {
   return address.split(",").pop()?.trim() ?? "";
@@ -253,6 +271,16 @@ describe("curated seed dataset quality", () => {
       new Set(["CABA", "Córdoba", "Rosario", "Mendoza", "La Plata"]),
     );
     expect(mxCities).toEqual(new Set(["CDMX", "Puebla", "Guadalajara"]));
+  });
+
+  it("flags voseo forms, including accented ones, and accepts tuteo", () => {
+    for (const sample of VOSEO_SAMPLES) {
+      expect(VOSEO_PATTERN.test(sample) || VOS_PATTERN.test(sample)).toBe(true);
+    }
+    for (const sample of TUTEO_SAMPLES) {
+      expect(VOSEO_PATTERN.test(sample)).toBe(false);
+      expect(VOS_PATTERN.test(sample)).toBe(false);
+    }
   });
 
   it("references only categories present in categories.json", () => {
