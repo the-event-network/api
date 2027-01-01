@@ -2,7 +2,6 @@ import "../config/loadEnv";
 import crypto from "node:crypto";
 import { Types } from "mongoose";
 import { delPattern } from "../cache";
-import redisClient from "../cache/client";
 import {
   assertEnvironmentTarget,
   databaseNameFromUri,
@@ -449,13 +448,18 @@ async function seedAttendees(
   }
 }
 
-const KNOWN_FLAGS = new Set(["--apply", "--dry-run", "--uri"]);
+const BOOLEAN_FLAGS = new Set(["--apply", "--dry-run"]);
+const VALUE_FLAGS = new Set(["--uri"]);
 
 export function unknownSeedFlags(argv: string[]): string[] {
-  return argv
-    .slice(2)
-    .map((arg) => arg.split("=")[0])
-    .filter((flag) => flag.startsWith("--") && !KNOWN_FLAGS.has(flag));
+  return argv.slice(2).flatMap((arg) => {
+    if (!arg.startsWith("--")) return [];
+    if (VALUE_FLAGS.has(arg)) return [];
+    if (BOOLEAN_FLAGS.has(arg)) return [];
+    const flag = arg.split("=")[0];
+    if (VALUE_FLAGS.has(flag)) return [];
+    return [arg];
+  });
 }
 
 function printCacheHint(): void {
@@ -465,18 +469,10 @@ function printCacheHint(): void {
 }
 
 async function invalidateEventCache(): Promise<boolean> {
-  try {
-    await delPattern("events:*");
-  } catch (err) {
+  const cleared = await delPattern("events:*");
+  if (!cleared) {
     printError(
-      `cache invalidation failed: ${err instanceof Error ? err.message : String(err)}`,
-    );
-    printCacheHint();
-    return false;
-  }
-  if (redisClient.status !== "ready") {
-    printError(
-      `cache invalidation failed: Redis connection status is ${redisClient.status}`,
+      "cache invalidation failed: Redis unavailable or rejected the events:* scan/delete",
     );
     printCacheHint();
     return false;
@@ -513,10 +509,10 @@ export async function seedCurated(
   }
   const dryRun = dryRunRequested || !applyRequested;
   const uri = options.uri ?? process.env.MONGODB_URI ?? DEFAULT_MONGODB_URI;
+  printLine(`target db=${databaseNameFromUri(uri) ?? "unknown"}`);
   assertEnvironmentTarget({ ...process.env, MONGODB_URI: uri });
 
   return withMongoConnection(uri, async () => {
-    printLine(`target db=${databaseNameFromUri(uri) ?? "unknown"}`);
     const result: SeedCuratedResult = {
       dryRun,
       categories: emptyCounts(),

@@ -1,8 +1,7 @@
 import request from "supertest";
 import { Types } from "mongoose";
 import { createApp } from "../src/app";
-import { getOrSet } from "../src/cache";
-import redisClient from "../src/cache/client";
+import { delPattern, getOrSet } from "../src/cache";
 import { generateToken } from "../src/config/tokens";
 import { Category, Comment, Event, Rating, User } from "../src/models";
 import { curatedEvents, curatedPeople } from "../src/seeder/curated";
@@ -406,6 +405,7 @@ describe("seed:curated", () => {
   });
 
   it("invalidates events:* cache entries on apply but not on dry-run", async () => {
+    expect(await delPattern("events:none:*")).toBe(true);
     await getOrSet("events:list:feed", 60, async () => ({ stale: true }));
     await getOrSet("events:detail:123", 60, async () => ({ stale: true }));
     await getOrSet("other:key", 60, async () => ({ keep: true }));
@@ -449,24 +449,27 @@ describe("seed:curated", () => {
         "--forze",
       ]),
     ).toEqual(["--aply", "--forze"]);
+    expect(
+      unknownSeedFlags(["node", "seed-curated", "--apply=true", "--dry-run=1"]),
+    ).toEqual(["--apply=true", "--dry-run=1"]);
   });
 
-  it("reports a stale-cache hint when Redis is not ready", async () => {
-    await applyCurated();
-    const client = redisClient as unknown as { status: string };
-    const previousStatus = client.status;
+  it("completes the seed and reports counts when Redis fails", async () => {
+    jest
+      .spyOn(FakeRedis.prototype, "scan")
+      .mockRejectedValue(new Error("redis down"));
     const out = captureStdout();
     const err = captureStderr();
     let result: SeedCuratedResult;
     try {
-      client.status = "end";
       result = await seedCurated({ apply: true });
     } finally {
-      client.status = previousStatus;
       out.restore();
       err.restore();
     }
 
+    expect(result.users.created).toBe(curatedPeople.length);
+    expect(result.events.created).toBe(curatedEvents.length);
     expect(result.cacheInvalidated).toBe(false);
     expect(result.totals).toEqual({
       users: curatedPeople.length,
@@ -477,40 +480,17 @@ describe("seed:curated", () => {
     expect(out.text()).toContain(
       `totals users=${curatedPeople.length} events=${curatedEvents.length}`,
     );
+    expect(out.text()).not.toContain("cache invalidated pattern=events:*");
     expect(err.text()).toContain("cache invalidation failed");
     expect(err.text()).toContain("events:*");
     expect(err.text()).toContain("redis-cli");
-  });
-
-  it("completes the seed and reports counts when Redis fails", async () => {
-    jest
-      .spyOn(FakeRedis.prototype, "scan")
-      .mockRejectedValue(new Error("redis down"));
-    const captured = captureStdout();
-    let result: SeedCuratedResult;
-    try {
-      result = await seedCurated({ apply: true });
-    } finally {
-      captured.restore();
-    }
-
-    expect(result.users.created).toBe(curatedPeople.length);
-    expect(result.events.created).toBe(curatedEvents.length);
-    expect(result.totals).toEqual({
-      users: curatedPeople.length,
-      events: curatedEvents.length,
-      comments: totalComments(),
-      ratings: totalRatings(),
-    });
-    expect(captured.text()).toContain(
-      `totals users=${curatedPeople.length} events=${curatedEvents.length}`,
-    );
     expect(await Event.countDocuments()).toBe(curatedEvents.length);
   });
 
   it("refuses to run staging against a non-staging database before connecting", async () => {
     const previousEnv = process.env.NODE_ENV;
     process.env.NODE_ENV = "staging";
+    const out = captureStdout();
     try {
       await expect(
         seedCurated({
@@ -519,8 +499,10 @@ describe("seed:curated", () => {
         }),
       ).rejects.toThrow("requires a database name ending in _staging");
     } finally {
+      out.restore();
       process.env.NODE_ENV = previousEnv;
     }
+    expect(out.text()).toContain("target db=eventnetwork");
     expect(await User.countDocuments()).toBe(0);
   });
 });

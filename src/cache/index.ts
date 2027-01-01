@@ -51,7 +51,7 @@ export async function del(key: string): Promise<void> {
   await removeKey(key);
 }
 
-export async function delPattern(pattern: string): Promise<void> {
+export async function delPattern(pattern: string): Promise<boolean> {
   try {
     const keys: string[] = [];
     let cursor = "0";
@@ -69,7 +69,8 @@ export async function delPattern(pattern: string): Promise<void> {
     } while (cursor !== "0");
 
     if (keys.length > 0) await client.del(...keys);
+    return true;
   } catch (err) {
-    return;
+    return false;
   }
 }
