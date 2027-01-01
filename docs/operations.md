@@ -20,7 +20,7 @@ Data safety, staging and production procedures for `apps/api`. Run every command
 ## Staging setup
 
 1. On the staging host (Node `>=20.19.0`), install dependencies and build: `npm ci && npm run build` (`dist/` is gitignored, required by `npm start`).
-2. Copy `.env.staging.example` to `.env` and replace every `{{...}}` placeholder (Mongo host `{{MONGO_HOST}}`, Redis host/index, JWT, Cloudinary, Twilio, email, `ORIGIN`). Startup refuses unresolved `{{...}}` placeholders when `NODE_ENV=staging` and names the offending variables.
+2. Copy `.env.staging.example` to `.env`, replace every `{{...}}` placeholder (Mongo host `{{MONGO_HOST}}`, JWT, Cloudinary, Twilio `TWILIO_SID`/`TWILIO_TOKEN`/`TWILIO_NUMBER`, email) and point `REDIS_URL` at the staging Redis. Startup refuses unresolved `{{...}}` placeholders when `NODE_ENV=staging` and names the offending variables.
 3. Use a dedicated database named `eventnetwork_staging` (any name ending in `_staging`). Keep `NODE_ENV=staging` and `ALLOW_DESTRUCTIVE_SEED=0`.
 4. Start the API with `npm start`. The env guard runs before `mongoose.connect` and refuses to start if the database name does not end in `_staging` or if placeholders remain.
 5. Seed the empty staging database with the idempotent category seed (pass `--uri` if it differs from `.env`):
@@ -78,4 +78,4 @@ Cloudinary assets and Pixabay image URLs are not touched by the purge; deleting 
 
 ## Disabled seed accounts
 
-`npm run security:disable-seed-users` applies by default: it sets `disabled: true` and replaces the passwords of seed accounts. Preview first with `npm run security:disable-seed-users -- --dry-run` (prints `matched=<n> updated=<n> dryRun=<bool>` and writes nothing), then run `npm run security:disable-seed-users` to apply. This script has no `_staging`/production guard because it is the remediation itself: verify `MONGODB_URI` and `NODE_ENV` target the intended database before running. Disabled accounts are rejected on login and on any authenticated request even with a token issued before disabling; `optionalAuth` routes treat them as anonymous.
+`npm run security:disable-seed-users` applies by default: it sets `disabled: true` and rotates the password of each seed account it newly disables in that run; accounts already disabled are left untouched. Preview first with `npm run security:disable-seed-users -- --dry-run` (prints `matched=<n> updated=<n> dryRun=<bool>` and writes nothing), then run `npm run security:disable-seed-users` to apply. This script has no `_staging`/production guard because it is the remediation itself: verify `MONGODB_URI` and `NODE_ENV` target the intended database before running. Disabled accounts are rejected on login and on any authenticated request even with a token issued before disabling; `optionalAuth` routes treat them as anonymous.
