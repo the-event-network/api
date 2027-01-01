@@ -53,26 +53,29 @@ function headerValue(value: string | string[] | undefined): string | null {
   return null;
 }
 
+function publicIpFromValue(value: string | null): string | null {
+  if (!value) return null;
+  const normalized = normalizeIp(value);
+  return isPublicIp(normalized) ? normalized : null;
+}
+
 function firstPublicForwardedIp(header: string | null): string | null {
   if (!header) return null;
   for (const entry of header.split(",")) {
-    const normalized = normalizeIp(entry);
-    if (isPublicIp(normalized)) return normalized;
+    const ip = publicIpFromValue(entry);
+    if (ip) return ip;
   }
   return null;
 }
 
 export function resolveClientIp(req: Request): string | null {
-  if (req.ip) {
-    const requestIp = normalizeIp(req.ip);
-    if (isPublicIp(requestIp)) return requestIp;
-  }
+  const netlifyIp = publicIpFromValue(
+    headerValue(req.headers["x-nf-client-connection-ip"]),
+  );
+  if (netlifyIp) return netlifyIp;
 
-  const netlifyIp = headerValue(req.headers["x-nf-client-connection-ip"]);
-  if (netlifyIp) {
-    const normalized = normalizeIp(netlifyIp);
-    if (isPublicIp(normalized)) return normalized;
-  }
+  const requestIp = publicIpFromValue(req.ip ?? null);
+  if (requestIp) return requestIp;
 
   return firstPublicForwardedIp(headerValue(req.headers["x-forwarded-for"]));
 }
